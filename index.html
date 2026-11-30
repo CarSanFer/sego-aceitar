@@ -315,7 +315,7 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button type="button" id="btn-carteira" title="Carteira de Obras — prazos, valores, Fiscal e CSO; previsões e timeline" aria-label="Carteira de Obras" onclick="defAbrir('Carteira')" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></button>
     <button type="button" id="btn-def" title="Definições" aria-label="Definições" onclick="defMenuAbrir(event)" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler do SID as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.11.30.0928</span>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.11.30.0933</span>
     <div class="nav-avatar" id="nav-avatar" onclick="userMenuAbrir(event)" style="cursor:pointer" title="Utilizador">AD</div>
   </div>
 </nav>
@@ -9135,6 +9135,11 @@ function amFmt(n,casas){
   p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'\u202F');
   return p.length>1?p[0]+','+p[1]:p[0];
 }
+/* ARRED por obra (am_config.arred): valor de cada linha = ARRED(Qt × PU; 2), como no Excel do Empreiteiro */
+function amArredOn(){ return !!(amCfg&&amCfg.arred); }
+function amR2(v){ const sg=v<0?-1:1; return sg*Math.round(Math.abs(v)*100+1e-7)/100; }
+function amVL(q,pu){ const v=(Number(q)||0)*(Number(pu)||0); return amArredOn()?amR2(v):v; }
+function amSV(qtL,acumQt,pu){ return amArredOn()?(qtL>acumQt?amVL(qtL,pu)-amVL(acumQt,pu):0):Math.max(0,qtL-acumQt)*pu; }
 function amNum(v){
   if(v==null||v==='') return null;
   if(typeof v==='number') return isNaN(v)?null:v;
@@ -9163,13 +9168,14 @@ async function amCarregar(){
     amDocs=await sbRel.get('autos_mensais',`obra_id=eq.${encodeURIComponent(o.id)}&order=num.desc,rev.desc`);
   }catch(e){ console.error(e); alert('Erro ao carregar Autos Mensais.\n\n'+e.message+'\n\nJá correu o SQL das tabelas dos AM no Supabase do SEGO?'); return; }
   try{
-    let off=0;
+    let off=0, lst=[];
     while(true){
       const pag=await sbRel.get('lpu_obra',`obra_id=eq.${encodeURIComponent(o.id)}&order=ordem.asc&limit=1000&offset=${off}`);
-      amLPU=amLPU.concat(pag);
+      lst=lst.concat(pag);
       if(pag.length<1000) break;
       off+=1000;
     }
+    amLPU=lst; /* atribuição única: duas cargas em paralelo já não duplicam a LPU */
   }catch(e){ console.error(e); }
   amFaturas={}; amFatErro=false; amCfg=null; amCfgErro=false;
   try{ (await sbRel.get('am_faturas',`obra_id=eq.${encodeURIComponent(o.id)}&select=auto_id,data,nome,tam`)).forEach(f=>{ amFaturas[f.auto_id]=f; }); }catch(e){ amFatErro=true; }
@@ -9578,7 +9584,7 @@ function renderListaAM(app){
         <button class="am-btn ${amSub==='resumo'?'on':''}" onclick="amVerSub('resumo')">Resumo</button>
         <button class="am-btn ${amSub==='detalhe'?'on':''}" onclick="amVerSub('detalhe')">Detalhe</button>
         ${amSub==='resumo'?nivChips:''}
-        <span style="margin-left:auto;display:flex;gap:8px">${amCondBtn('adiantamento')}${amCondBtn('retencao')}</span>
+        <span style="margin-left:auto;display:flex;gap:8px"><button class="am-btn ${amArredOn()?'on':''}" onclick="amArredDef()" title="Valor de cada linha arredondado a 2 casas (ARRED), como no Excel do Empreiteiro">Arred: ${amArredOn()?'Sim':'Não'}</button>${amCondBtn('adiantamento')}${amCondBtn('retencao')}</span>
       </div>`+corpo;
   } else {
     const SA=peESuper();
@@ -9748,6 +9754,7 @@ window.amCondicao=function(k,editar){
       <div class="pe-mb">
         <div class="pe-fld"><label>${rot}</label><div class="pe-ro"><b>${c.sim?'Sim':'Não'}</b></div></div>
         ${c.sim?`<div class="pe-grid2 pe-mt"><div class="pe-fld"><label>Valor</label><div class="pe-ro">${esc(amCondTxt(c))}</div></div><div></div></div>
+        ${k==='adiantamento'?`<div class="pe-fld pe-mt"><label>Início do Desconto (% da Obra)</label><div class="pe-ro">${esc(String(c.inicio||80).replace('.',','))}%</div></div>`:''}
         <div class="pe-fld pe-mt"><label>Momento</label><div class="pe-ro" style="white-space:pre-wrap">${esc(c.momento||'—')}</div></div>`:''}
         ${amCfg.autor?`<div class="pe-msub pe-mt">Definido por ${esc(amCfg.autor)}${amCfg.updated_at?' · '+new Date(amCfg.updated_at).toLocaleDateString('pt-PT'):''}</div>`:''}
       </div>
@@ -9770,6 +9777,7 @@ window.amCondicao=function(k,editar){
             <div class="pe-fld"><label>Valor</label><input id="amc-valor" type="number" step="0.01" min="0" value="${v.valor==null?'':esc(String(v.valor))}"></div>
             <div class="pe-fld"><label>Unidade</label><select id="amc-un"><option value="%" ${v.unidade!=='€'?'selected':''}>% (percentagem)</option><option value="€" ${v.unidade==='€'?'selected':''}>€ (valor)</option></select></div>
           </div>
+          ${k==='adiantamento'?`<div class="pe-fld pe-mt"><label>Início do Desconto (% da Obra)</label><input id="amc-inicio" type="number" step="0.01" min="0" max="100" value="${esc(String(v.inicio||80))}"></div>`:''}
           <div class="pe-fld pe-mt"><label>Momento (em que é feito)</label><textarea id="amc-momento" placeholder="Ex.: Com a consignação; deduzido proporcionalmente em cada Auto…">${esc(v.momento||'')}</textarea></div>
         </div>
       </div>
@@ -9791,6 +9799,7 @@ window.amGuardarCondicao=async function(k){
     if(vv===''||isNaN(Number(vv))){ alert('Indique o valor.'); return; }
     val.valor=Number(vv); val.unidade=(document.getElementById('amc-un')||{}).value||'%';
     val.momento=((document.getElementById('amc-momento')||{}).value||'').trim();
+    if(k==='adiantamento'){ const ini=Number((document.getElementById('amc-inicio')||{}).value); if(!(ini>0&&ini<100)){ alert('Indique o início do desconto (% da obra, entre 0 e 100).'); return; } val.inicio=ini; }
     if(!val.momento){ alert('Indique o momento em que é feito.'); return; }
   }
   const novo=Object.assign({obra_id:o.id,adiantamento:null,retencao:null},amCfg||{});
@@ -9798,11 +9807,27 @@ window.amGuardarCondicao=async function(k){
   try{
     showLoadingOverlay('A guardar…');
     try{ await sbRel.deleteWhere('am_config',`obra_id=eq.${encodeURIComponent(o.id)}`); }catch(e){}
-    await sbRel.post('am_config',{obra_id:o.id,adiantamento:novo.adiantamento,retencao:novo.retencao,autor:novo.autor,updated_at:novo.updated_at});
+    await sbRel.post('am_config',{obra_id:o.id,adiantamento:novo.adiantamento,retencao:novo.retencao,arred:!!novo.arred,autor:novo.autor,updated_at:novo.updated_at});
     amCfg=novo;
     const v=document.getElementById('pe-veu'); if(v) v.remove();
     hideLoadingOverlay(); render();
   }catch(e){ hideLoadingOverlay(); alert('Erro ao guardar: '+e.message+'\n\nJá correu o SQL "SEGO_am_faturas_config.sql"?'); }
+};
+
+window.amArredDef=async function(){
+  const o=amObra(); if(!o) return;
+  if(!amPodeCond()){ alert('Só a Fiscalização ou o Superadmin podem alterar o arredondamento.'); return; }
+  if(amCfgErro){ alert('Esta funcionalidade ainda não está ativa.'); return; }
+  const novoV=!amArredOn();
+  if(!confirm((novoV?'Ativar':'Desativar')+' o ARRED nesta obra?\n\n'+(novoV?'O valor de cada linha (Mês, Acumulado e Saldo) passa a ser arredondado a 2 casas: ARRED(Qt × PU; 2).':'Os valores passam a ser calculados sem arredondamento por linha.')+'\n\nAplica-se a todos os Autos desta obra (TN e TCm).')) return;
+  const novo=Object.assign({obra_id:o.id,adiantamento:null,retencao:null},amCfg||{});
+  novo.arred=novoV; novo.autor=currentUser?currentUser.nome:''; novo.updated_at=new Date().toISOString();
+  try{
+    showLoadingOverlay('A guardar…');
+    try{ await sbRel.deleteWhere('am_config',`obra_id=eq.${encodeURIComponent(o.id)}`); }catch(e){}
+    await sbRel.post('am_config',{obra_id:o.id,adiantamento:novo.adiantamento,retencao:novo.retencao,arred:novoV,autor:novo.autor,updated_at:novo.updated_at});
+    amCfg=novo; hideLoadingOverlay(); render();
+  }catch(e){ hideLoadingOverlay(); alert('Erro ao guardar: '+e.message); }
 };
 
 /* ---- Card AM no Controlo Operacional: conta só Autos Fechados ---- */
@@ -9942,12 +9967,12 @@ window.amMedInput=function(lpuId,campo,el){
     if(g('amp')) g('amp').value=qtL?String(Math.round(qt/qtL*10000)/100).replace('.',','):'';
     if(g('amq')) g('amq').value=qt?String(qt).replace('.',','):'';
   }
-  if(g('amv')) g('amv').textContent=amFmt(qt*pu);
+  if(g('amv')) g('amv').textContent=amFmt(amVL(qt,pu));
   if(g('ama')) g('ama').textContent=amFmt(acumQt);
-  if(g('amav')) g('amav').textContent=amFmt(acumQt*pu);
+  if(g('amav')) g('amav').textContent=amFmt(amVL(acumQt,pu));
   if(g('amap')) g('amap').textContent=qtL?amFmt(acumQt/qtL*100)+'%':'—';
   if(g('ams')) g('ams').textContent=amFmt(saldoQt);
-  if(g('amsv')) g('amsv').textContent=amFmt(saldoQt*pu);
+  if(g('amsv')) g('amsv').textContent=amFmt(amSV(qtL,acumQt,pu));
   if(g('amsp')) g('amsp').textContent=qtL?amFmt(saldoQt/qtL*100)+'%':'—';
   if(g('ame')) g('ame').style.color=saldoQt>0?'#B91C1C':'#C6CBD3';
   const tr=document.getElementById('amr-'+lpuId);
@@ -9961,7 +9986,7 @@ function amAtualizarTotais(){
     const pu=Number(l.pu)||0, qtL=Number(l.qt)||0;
     const ant=amFichaAcc[l.id]||0;
     const q=amFichaMed[l.id]&&Number(amFichaMed[l.id].qt)||0;
-    mes+=q*pu; acum+=(ant+q)*pu; saldo+=Math.max(0,qtL-ant-q)*pu;
+    mes+=amVL(q,pu); acum+=amVL(ant+q,pu); saldo+=amSV(qtL,ant+q,pu);
   });
   const g=id=>document.getElementById(id);
   if(g('am-tot-mes')) g('am-tot-mes').textContent=amFmt(mes)+' €';
@@ -10181,7 +10206,8 @@ function amAssinante(role,autor,preferir){
   if(pref.length) return pref[0].nome||'';
   return us.length===1?(us[0].nome||''):'';
 }
-window.amPDF=function(variante){
+function frMes(m){ const r=/^(\d{4})-(\d{2})$/.exec(m||''); return r?mesesPT[Number(r[2])-1]+' '+r[1]:(m||''); }
+window.amPDF=async function(variante){
   const o=amObra(); const d=amPorId(amFichaId); if(!o||!d) return;
   const acc=amAcumAnt(d.num);
   const med=amFichaMed&&Object.keys(amFichaMed).length?amFichaMed:(d.medicoes||{});
@@ -10200,84 +10226,143 @@ window.amPDF=function(variante){
     if(l.tipo!=='linha') return;
     const pu=Number(l.pu)||0, qtL=Number(l.qt)||0;
     const ant=acc[l.id]||0, q=(med[l.id]&&Number(med[l.id].qt))||0;
-    tLpu+=Number(l.total)||0; tMes+=q*pu; tAcum+=(ant+q)*pu; tSaldo+=Math.max(0,qtL-ant-q)*pu;
+    tLpu+=Number(l.total)||0; tMes+=amVL(q,pu); tAcum+=amVL(ant+q,pu); tSaldo+=amSV(qtL,ant+q,pu);
   });
-  const rows=visiveis.map(({l})=>{
-    if(l.tipo==='capitulo')
-      return '<tr class="cap"><td class="bl">'+esc(l.item_id)+'</td><td class="desc bl br" colspan="11">'+esc(l.descricao)+'</td></tr>';
-    if(l.tipo==='nota')
-      return '<tr><td class="nota bl">NOTA</td><td class="desc bl">'+esc(l.descricao)+'</td><td class="br" colspan="10"></td></tr>';
-    const qtL=Number(l.qt)||0, pu=Number(l.pu)||0;
-    const ant=acc[l.id]||0, q=(med[l.id]&&Number(med[l.id].qt))||0;
-    const acum=ant+q, saldo=Math.max(0,qtL-acum);
-    return '<tr>'+
-      '<td class="bl">'+esc(l.item_id)+'</td><td class="desc bl">'+esc(l.descricao)+'</td><td class="c bl">'+esc(l.un||'')+'</td>'+
-      '<td class="n bl">'+amFmt(qtL)+'</td><td class="n">'+amFmt(pu)+'</td><td class="n">'+amFmt(l.total)+'</td>'+
-      '<td class="n bl">'+(q?amFmt(q):'—')+'</td><td class="n">'+(q?amFmt(q*pu):'—')+'</td>'+
-      '<td class="n bl">'+(acum?amFmt(acum):'—')+'</td><td class="n">'+(acum?amFmt(acum*pu):'—')+'</td>'+
-      '<td class="n bl">'+amFmt(saldo)+'</td><td class="n br">'+amFmt(saldo*pu)+'</td></tr>';
-  }).join('');
+  /* Folha de Rosto: Autos até este (última revisão de cada) + Adiantamento (config da obra, desconto proporcional a partir de X%) */
+  const frPu={}; amBase().forEach(l=>{ if(l.tipo==='linha') frPu[l.id]=Number(l.pu)||0; });
+  const frVal=m=>Object.keys(m||{}).reduce((s,k)=>s+amVL((m[k]&&Number(m[k].qt))||0,frPu[k]||0),0);
+  const frUlt={}; amDocs.filter(x=>x.num<d.num).forEach(x=>{ if(!frUlt[x.num]||x.rev>frUlt[x.num].rev) frUlt[x.num]=x; });
+  const frAutos=Object.values(frUlt).sort((x,y)=>x.num-y.num).map(x=>({id:x.id,mes:x.mes_ref,v:frVal(x.medicoes),atual:false}));
+  frAutos.push({id:d.id,mes:d.mes_ref,v:tMes,atual:true});
+  const frCfg=amCfg&&amCfg.adiantamento&&amCfg.adiantamento.sim?amCfg.adiantamento:null;
+  const frPct=frCfg&&frCfg.unidade!=='€'?(Number(frCfg.valor)||0):0;
+  const frAdi=frCfg?(frCfg.unidade==='€'?(Number(frCfg.valor)||0):tLpu*frPct/100):0;
+  const frIni=frCfg&&Number(frCfg.inicio)>0&&Number(frCfg.inicio)<100?Number(frCfg.inicio):80;
+  const frLim=tLpu*frIni/100;
+  const frDesc=ac=>tLpu>0?frAdi*Math.min(1,Math.max(0,(ac-frLim)/(tLpu-frLim))):0;
+
+  const tipoTxt=amModo==='TCm'?'Trabalhos Complementares (TCm)':'Trabalhos Normais';
   const dt=x=>x?peDataPT(x):'—';
   const gerado=new Date().toLocaleString('pt-PT');
-  const html='<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8">'+
-    '<title>AM '+(amModo==='TCm'?'TCm ':'TN ')+esc(d.id)+' — '+esc(o.sigla)+' — '+esc(d.mes_ref||'')+'</title><style>'+
-    '@page{size:A4 landscape;margin:12mm 12mm 16mm 12mm;'+
-      '@bottom-left{content:"Documento gerado pelo SEGO em '+gerado+' — valores em euros";font-family:Carlito,Calibri,sans-serif;font-size:7.5pt;color:#444}'+
-      '@bottom-right{content:counter(page) " / " counter(pages);font-family:Carlito,Calibri,sans-serif;font-size:7.5pt;color:#444}'+
-    '}'+
-    'body{font-family:Carlito,Calibri,sans-serif;font-size:8.5pt;color:#000;margin:0;padding:0 2mm}'+
-    '.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}'+
-    '.hdrl{display:flex;align-items:center;gap:10px}'+
-    '.hdrl img{height:12mm;width:auto}'+
-    '.t1{font-size:11pt;font-weight:700}.t2{font-weight:700;margin-top:2px}.t3{margin-top:2px}'+
-    '.dts{text-align:right;font-size:8.5pt}'+
-    'table{width:100%;border-collapse:collapse}'+
-    'thead{display:table-header-group}'+
-    'th,td{border-top:0.5pt solid #888;border-bottom:0.5pt solid #888;border-left:none;border-right:none;padding:2px 4px;vertical-align:top}'+
-    '.bl{border-left:0.5pt solid #888}.br{border-right:0.5pt solid #888}'+
-    'th{background:#E9EDF2;font-weight:700;text-align:center;padding-top:5px;padding-bottom:5px}'+
-    'td.desc{text-align:justify}td.c{text-align:center}td.n{text-align:right;white-space:nowrap}'+
-    'tr.cap td{font-weight:700;background:#F2F4F7;padding-top:5px;padding-bottom:5px}'+
-    'td.nota{color:#B91C1C;font-weight:700;text-align:center}'+
-    'tr{page-break-inside:avoid}'+
-    'tr.tot td{font-weight:700;background:#E9EDF2;padding-top:5px;padding-bottom:5px}'+
-    '.ass{display:flex;gap:24px;margin-top:34px;page-break-inside:avoid}'+
-    '.ass div{flex:1;text-align:center}'+
-    '.ass .lin{border-top:0.5pt solid #000;margin-top:72px;padding-top:12px}'+
-    '</style></head><body>'+
-    '<div class="top"><div class="hdrl">'+
-      '<img src="data:image/png;base64,'+LOGO_ACEITAR_MED_B64+'" alt="Aceitar">'+
-      '<div>'+
-        '<div class="t1">AUTO DE MEDIÇÃO MENSAL — '+(amModo==='TCm'?'TRABALHOS COMPLEMENTARES (TCm)':'TRABALHOS NORMAIS')+'</div>'+
-        '<div class="t2">'+esc(o.codigo)+' · '+esc(o.sigla)+' — '+esc(o.nome)+'</div>'+
-        '<div class="t3">AM <b>'+esc(d.id)+'</b> · Mês de Referência: <b>'+esc(d.mes_ref||'—')+'</b> · '+esc(amEST(d.estado).rot)+
-        (soMed?' · <i>Só Linhas Medidas</i>':' · <i>Todas as Linhas</i>')+'</div>'+
-      '</div>'+
-    '</div><div class="dts">'+
-      'Enviado: '+dt(d.data_envio)+'<br>Verificado: '+dt(d.data_verificacao)+'<br>Aprovado: '+dt(d.data_aprovacao)+
-    '</div></div>'+
-    '<table><thead>'+
-    '<tr><th rowspan="2" class="bl" style="width:44px">Id</th><th rowspan="2" class="bl">Descrição</th><th rowspan="2" class="bl" style="width:26px">Un</th>'+
-    '<th colspan="3" class="bl">LPU</th><th colspan="2" class="bl">Mês</th><th colspan="2" class="bl">Acumulado</th><th colspan="2" class="bl br">Saldo</th></tr>'+
-    '<tr><th class="bl" style="width:52px">Qt</th><th style="width:56px">Pr Unit</th><th style="width:66px">Total</th>'+
-    '<th class="bl" style="width:52px">Qt</th><th style="width:66px">Valor</th>'+
-    '<th class="bl" style="width:52px">Qt</th><th style="width:66px">Valor</th>'+
-    '<th class="bl" style="width:52px">Qt</th><th class="br" style="width:66px">Valor</th></tr>'+
-    '</thead><tbody>'+rows+
-    '<tr class="tot"><td class="bl">T</td><td class="desc bl">Total</td><td class="bl"></td><td class="bl"></td><td></td>'+
-    '<td class="n">'+amFmt(tLpu)+'</td><td class="bl"></td><td class="n">'+amFmt(tMes)+'</td>'+
-    '<td class="bl"></td><td class="n">'+amFmt(tAcum)+'</td><td class="bl"></td><td class="n br">'+amFmt(tSaldo)+'</td></tr>'+
-    '</tbody></table>'+
-    '<div class="ass">'+
-      '<div>O Empreiteiro<div class="lin">'+esc(amDirObra(d))+'<br>Data: ____ / ____ / ________</div></div>'+
-      '<div>A Fiscalização<div class="lin">'+esc(amAssinante('fiscalizacao',d.autor_fisc,/^fiscal\b/))+'<br>Data: ____ / ____ / ________</div></div>'+
-      '<div>O Dono de Obra<div class="lin">'+esc(amAssinante('dono_obra',d.autor_do,null))+'<br>Data: ____ / ____ / ________</div></div>'+
-    '</div>'+
-    '<script>window.onload=function(){window.print();};<'+'/script>'+
-    '</body></html>';
+  const LOGO='data:image/png;base64,'+LOGO_ACEITAR_MED_B64;
+  const CINZ='#E9EDF2', CAPF='#F2F4F7', LN='#888888';
+  const n=v=>({text:amFmt(v),alignment:'right',noWrap:true});
+  const nz=v=>v?n(v):{text:'—',alignment:'right'};
+
+  /* o pdfmake altera a definição que recebe: cada passagem constrói tudo de novo */
+  const VL=[0,1,2,3,6,8,10,12];
+  const construir=()=>{
+  /* ---- página 1: Folha de Rosto (Calibri 10, espaçamento 1,5) ---- */
+  let frAc=0;
+  const frBody=[[{text:'Id'},{text:'Mês'},{text:'Valor'},{text:'Valor Acumulado'}].concat(frCfg?[{text:'Adiantamento'}]:[])
+    .map(c=>Object.assign(c,{bold:true,alignment:'center',fillColor:CINZ}))];
+  frAutos.forEach(x=>{
+    const ant=frAc; frAc+=x.v;
+    const adi=frDesc(frAc)-frDesc(ant);
+    const row=[{text:x.id,alignment:'center'},{text:frMes(x.mes),alignment:'center'},{text:amFmt(x.v)+' €',alignment:'right'},{text:amFmt(frAc)+' €',alignment:'right'}];
+    if(frCfg) row.push({text:(adi>0.004?'− '+amFmt(adi):amFmt(0))+' €',alignment:'right'});
+    if(x.atual) row.forEach(c=>{ c.bold=true; c.fillColor=CAPF; });
+    frBody.push(row);
+  });
+  const dado=(r,v)=>[{text:r,bold:true,color:'#555555'},v];
+  const folha=[
+    {columns:[{image:LOGO,width:46},{stack:[{text:'FOLHA DE ROSTO — AUTO DE MEDIÇÃO '+d.id,bold:true},{text:[tipoTxt+' · Mês de Referência: ',{text:frMes(d.mes_ref),bold:true}]}],margin:[14,8,0,0]}],margin:[0,0,0,26]},
+    {table:{widths:[120,'*'],body:[
+      dado('Obra',(o.codigo||'')+' · '+(o.sigla||'')+' — '+(o.nome||'')),
+      dado('Dono de Obra',o.empresaDO||''),
+      dado('Empreiteiro',o.empresaEmp||''),
+      dado('Fiscalização','Aceitar Sucessos, Lda.'),
+      dado('Valor da Obra',{text:amFmt(tLpu)+' €',bold:true})]},
+     layout:{hLineWidth:()=>0,vLineWidth:()=>0,paddingLeft:()=>6,paddingRight:()=>6,paddingTop:()=>3,paddingBottom:()=>3},margin:[0,0,0,26]},
+    {table:{headerRows:1,widths:frCfg?['16%','21%','21%','21%','21%']:['16%','28%','28%','28%'],body:frBody},
+     layout:{hLineWidth:()=>0.5,vLineWidth:()=>0,hLineColor:()=>LN,paddingLeft:()=>8,paddingRight:()=>8,paddingTop:()=>4,paddingBottom:()=>4}},
+    frCfg?{text:[{text:'Nota: ',bold:true},'O adiantamento corresponde a '+(frCfg.unidade==='€'?amFmt(frAdi)+' €':amFmt(frPct,frPct%1?2:0)+'% do valor da obra ('+amFmt(frAdi)+' €)')+
+      ' e será descontado proporcionalmente a partir do momento em que a empreitada perfizer '+amFmt(frIni,frIni%1?2:0)+'% do valor total ('+amFmt(frLim)+' €).'],margin:[0,20,0,0]}:{text:''},
+  ];
+
+  /* ---- Auto: cabeçalho + tabela + assinaturas (Calibri 8,5 por causa das 12 colunas) ---- */
+  const cab={columns:[
+      {image:LOGO,width:34},
+      {stack:[
+        {text:'AUTO DE MEDIÇÃO MENSAL — '+(amModo==='TCm'?'TRABALHOS COMPLEMENTARES (TCm)':'TRABALHOS NORMAIS'),bold:true,fontSize:11},
+        {text:(o.codigo||'')+' · '+(o.sigla||'')+' — '+(o.nome||''),bold:true,margin:[0,2,0,0]},
+        {text:['AM ',{text:d.id,bold:true},' · Mês de Referência: ',{text:frMes(d.mes_ref),bold:true},' · '+amEST(d.estado).rot+' · ',{text:soMed?'Só Linhas Medidas':'Todas as Linhas',italics:true}],margin:[0,2,0,0]}
+      ],margin:[10,0,0,0]},
+      {width:'auto',alignment:'right',text:'Enviado: '+dt(d.data_envio)+'\nVerificado: '+dt(d.data_verificacao)+'\nAprovado: '+dt(d.data_aprovacao)}
+    ],margin:[0,0,0,12]};
+  const H=(t,x)=>Object.assign({text:t,bold:true,alignment:'center',fillColor:CINZ,margin:[0,2,0,2]},x||{});
+  const hdr=[
+    [H('Id',{rowSpan:2}),H('Descrição',{rowSpan:2}),H('Un',{rowSpan:2}),H('LPU',{colSpan:3}),{},{},H('Mês',{colSpan:2}),{},H('Acumulado',{colSpan:2}),{},H('Saldo',{colSpan:2}),{}],
+    [{},{},{},H('Qt'),H('Pr Unit'),H('Total'),H('Qt'),H('Valor'),H('Qt'),H('Valor'),H('Qt'),H('Valor')]
+  ];
+  const vazios=k=>Array.from({length:k},()=>({}));
+  const corpo=visiveis.map(({l})=>{
+    if(l.tipo==='capitulo') return [{text:l.item_id,bold:true,fillColor:CAPF},Object.assign({text:l.descricao||'',bold:true,fillColor:CAPF,colSpan:11})].concat(vazios(10));
+    if(l.tipo==='nota') return [{text:'NOTA',bold:true,color:'#B91C1C',alignment:'center'},{text:l.descricao||'',alignment:'justify'},{text:'',colSpan:10}].concat(vazios(9));
+    const qtL=Number(l.qt)||0, pu=Number(l.pu)||0;
+    const ant=acc[l.id]||0, q=(med[l.id]&&Number(med[l.id].qt))||0, acum=ant+q;
+    return [{text:l.item_id},{text:l.descricao||'',alignment:'justify'},{text:l.un||'',alignment:'center'},
+      n(qtL),n(pu),n(l.total),nz(q),q?n(amVL(q,pu)):nz(0),nz(acum),acum?n(amVL(acum,pu)):nz(0),n(Math.max(0,qtL-acum)),n(amSV(qtL,acum,pu))];
+  });
+  const tot=[{text:'T',bold:true,fillColor:CINZ},{text:'Total',bold:true,fillColor:CINZ},{text:'',fillColor:CINZ},{text:'',fillColor:CINZ},{text:'',fillColor:CINZ},
+    Object.assign(n(tLpu),{bold:true,fillColor:CINZ}),{text:'',fillColor:CINZ},Object.assign(n(tMes),{bold:true,fillColor:CINZ}),
+    {text:'',fillColor:CINZ},Object.assign(n(tAcum),{bold:true,fillColor:CINZ}),{text:'',fillColor:CINZ},Object.assign(n(tSaldo),{bold:true,fillColor:CINZ})];
+  const assin=(rot,nome,k)=>({stack:[{text:rot,alignment:'center',id:k?'am-ass1':undefined},{canvas:[{type:'line',x1:0,y1:0,x2:230,y2:0,lineWidth:0.5}],margin:[0,40,0,4]},{text:nome||' ',alignment:'center'},{text:'Data: ____ / ____ / ________',alignment:'center',id:k?'am-ass2':undefined}]});
+  const ass={margin:[0,30,0,0],columnGap:24,columns:[
+    assin('O Empreiteiro',amDirObra(d),1),
+    assin('A Fiscalização',amAssinante('fiscalizacao',d.autor_fisc,/^fiscal\b/)),
+    assin('O Dono de Obra',amAssinante('dono_obra',d.autor_do,null))]};
+  return {folha,cab,hdr,corpo,tot,ass};
+  };
+
+  /* quebras: capítulos que passam para a página seguinte (nunca ficam sozinhos no fim da página);
+     assFolha: as assinaturas vão para a folha de rosto só quando ficariam sozinhas numa página */
+  let pg={};
+  const montar=(quebras,assFolha)=>{
+    const {folha,cab,corpo,tot,ass}=construir();
+    corpo.forEach((r,i)=>{ r[0].id='am-r'+i; });
+    tot[0].id='am-tot';
+    if(assFolha) folha.push(ass); else ass.unbreakable=quebras.fim===true;
+    folha.push({text:'',pageBreak:'after'});
+    const LAY={hLineWidth:()=>0.5,vLineWidth:i=>VL.includes(i)?0.5:0,hLineColor:()=>LN,vLineColor:()=>LN,paddingLeft:()=>3,paddingRight:()=>3,paddingTop:()=>2,paddingBottom:()=>2};
+    const WID=[36,'*',18,40,46,58,40,52,40,54,40,58];
+    const tab=(linhas,extra)=>Object.assign({table:{headerRows:2,dontBreakRows:true,widths:WID,body:construir().hdr.concat(linhas)},layout:LAY},extra||{});
+    /* cada quebra abre uma nova tabela na página seguinte (com o cabeçalho das colunas) */
+    const cortes=[0].concat([...quebras].sort((a,b)=>a-b)).concat([corpo.length]);
+    const tabelas=[];
+    for(let k=0;k<cortes.length-1;k++){ const fat=corpo.slice(cortes[k],cortes[k+1]); if(k===cortes.length-2) fat.push(tot); if(fat.length) tabelas.push(tab(fat,k?{pageBreak:'before'}:null)); }
+    return {pageSize:'A4',pageOrientation:'landscape',pageMargins:[28,28,28,34],
+      info:{title:'AM '+(amModo==='TCm'?'TCm ':'TN ')+d.id+' — '+(o.sigla||'')+' — '+(d.mes_ref||''),author:'SEGO — Aceitar'},
+      defaultStyle:{font:'Carlito',fontSize:8.5,color:'#000000'},
+      footer:(cp,pc)=>({columns:[{text:'Documento gerado pelo SEGO em '+gerado+' — valores em euros'},{text:cp+' / '+pc,alignment:'right'}],fontSize:8,color:'#444444',margin:[28,12,28,0]}),
+      content:[{stack:folha,fontSize:10,lineHeight:1.5},cab,
+        ...tabelas].concat(assFolha?[]:[ass]),
+      pageBreakBefore:(no)=>{ if(no.id) pg[no.id]=no.startPosition.pageNumber; return false; }};
+  };
   const w=window.open('','_blank');
-  if(!w){ alert('O browser bloqueou a janela do PDF — permita pop-ups para o SEGO.'); return; }
-  w.document.write(html); w.document.close();
+  showLoadingOverlay('A gerar PDF…');
+  try{
+    await qeCarregarPdfMake();
+    const quebras=new Set();
+    const passar=async(assFolha)=>{ pg={}; const dd=montar(quebras,assFolha); await new Promise(res=>pdfMake.createPdf(dd).getBuffer(()=>res())); };
+    for(let it=0;it<8;it++){
+      await passar(false);
+      let nova=false;
+      for(let i=0;i<visiveis.length;i++){
+        if(visiveis[i].l.tipo!=='capitulo'||quebras.has(i)||!pg['am-r'+i]) continue;
+        let j=i; while(j<visiveis.length&&visiveis[j].l.tipo==='capitulo') j++;
+        const pj=j<visiveis.length?pg['am-r'+j]:pg['am-tot'];
+        if(pj&&pj!==pg['am-r'+i]){ let k=i; while(k>0&&visiveis[k-1].l.tipo==='capitulo') k--; if(k>0&&!quebras.has(k)){ quebras.add(k); nova=true; } i=j-1; }
+      }
+      if(!nova) break;
+    }
+    const sozinha=pg['am-tot']&&(pg['am-ass1']!==pg['am-tot']||pg['am-ass2']!==pg['am-tot']);
+    quebras.fim=true;
+    const dd=montar(quebras,!!sozinha);
+    const nome=('AM_'+(amModo==='TCm'?'TCm':'TN')+'_'+d.id+'_'+(o.sigla||'')+'_'+(d.mes_ref||'')).replace(/[^\w.\-]+/g,'_')+'.pdf';
+    if(w) pdfMake.createPdf(dd).open({},w); else pdfMake.createPdf(dd).download(nome);
+  }catch(e){ console.error(e); if(w) w.close(); alert('Erro ao gerar o PDF: '+e.message); }
+  finally{ hideLoadingOverlay(); }
 };
 
 function renderFichaAM(app){
@@ -10309,7 +10394,7 @@ function renderFichaAM(app){
     const pu=Number(l.pu)||0, qtL=Number(l.qt)||0;
     const ant=amFichaAcc[l.id]||0;
     const q=amFichaMed[l.id]&&Number(amFichaMed[l.id].qt)||0;
-    totMes+=q*pu; totAcum+=(ant+q)*pu; totSaldo+=Math.max(0,qtL-ant-q)*pu;
+    totMes+=amVL(q,pu); totAcum+=amVL(ant+q,pu); totSaldo+=amSV(qtL,ant+q,pu);
   });
 
   const menosMap=amModo==='TN'?amMenosMap():{};
@@ -10342,12 +10427,12 @@ function renderFichaAM(app){
       <td style="text-align:right">${amFmt(pu)}</td>
       <td style="text-align:right;white-space:nowrap">${podeLinha?`<span id="ame-${l.id}" onclick="amEsgotar('${l.id}')" title="Esgotar o saldo desta linha" style="cursor:pointer;color:${saldoQt>0?'#B91C1C':'#C6CBD3'};margin-right:3px;user-select:none">●</span>`:''}${inp('amp',pct,'pct','Percentagem executada no mês')}</td>
       <td style="text-align:right">${inp('amq',q,'qt','Quantidade executada no mês')}</td>
-      <td style="text-align:right" id="amv-${l.id}">${amFmt(q*pu)}</td>
+      <td style="text-align:right" id="amv-${l.id}">${amFmt(amVL(q,pu))}</td>
       <td style="text-align:right" id="ama-${l.id}">${amFmt(acumQt)}</td>
-      <td style="text-align:right" id="amav-${l.id}">${amFmt(acumQt*pu)}</td>
+      <td style="text-align:right" id="amav-${l.id}">${amFmt(amVL(acumQt,pu))}</td>
       <td style="text-align:right" id="amap-${l.id}">${qtL?amFmt(acumQt/qtL*100)+'%':'—'}</td>
       <td style="text-align:right" id="ams-${l.id}">${amFmt(saldoQt)}</td>
-      <td style="text-align:right" id="amsv-${l.id}">${amFmt(saldoQt*pu)}</td>
+      <td style="text-align:right" id="amsv-${l.id}">${amFmt(amSV(qtL,acumQt,pu))}</td>
       <td style="text-align:right" id="amsp-${l.id}">${qtL?amFmt(saldoQt/qtL*100)+'%':'—'}</td>
     </tr>`;
   }).join('');
@@ -10394,6 +10479,7 @@ function renderFichaAM(app){
   const cRes=R2(L('Mês de Referência'),AE?ai('mes_ref'):esc(d.mes_ref||''),L('Tipo'),amModo==='TCm'?'TCm':'TN')+
     R2(L('Mês'),`<span id="am-tot-mes">${amFmt(totMes)} €</span>`,L('Acumulado'),`<span id="am-tot-acum">${amFmt(totAcum)} €</span>`)+
     R2(L('Saldo'),`<span id="am-tot-saldo">${amFmt(totSaldo)} €</span>`,L(amModo==='TCm'?'TCm Aprovados':'LPU'),`${amFmt(totAcum+totSaldo)} €`)+
+    (amModo==='TN'&&Math.abs((Number(o.valorObra)||0)-amLPU.reduce((t,l)=>t+(l.tipo==='linha'?Number(l.total)||0:0),0))>0.005?R(L('Valor de Obra na Ficha'),`<span style="color:var(--danger);font-weight:700" title="O total da LPU tem de bater certo com o Valor de Obra da ficha da obra">${o.valorObra?amFmt(Number(o.valorObra))+' €':'Não Preenchido'}</span>`):'')+
     `<div class="cg-rtxt"><span class="cg-rl">${L('Observações')}</span>${AE?`<textarea class="cg-ta" id="ama-observacoes">${esc(d.observacoes||'')}</textarea>`:`<div class="cg-txt">${esc(d.observacoes||'')}</div>`}</div>`;
   const cMed=`<div class="am-filt"><div class="am-fl">
       <span class="am-chip ${!amFCap?'on':''}" onclick="amFSetCap('')">Todos</span>
