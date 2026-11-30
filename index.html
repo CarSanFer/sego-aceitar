@@ -315,7 +315,7 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button type="button" id="btn-carteira" title="Carteira de Obras — prazos, valores, Fiscal e CSO; previsões e timeline" aria-label="Carteira de Obras" onclick="defAbrir('Carteira')" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></button>
     <button type="button" id="btn-def" title="Definições" aria-label="Definições" onclick="defMenuAbrir(event)" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler do SID as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.11.30.1011</span>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.11.30.1020</span>
     <div class="nav-avatar" id="nav-avatar" onclick="userMenuAbrir(event)" style="cursor:pointer" title="Utilizador">AD</div>
   </div>
 </nav>
@@ -13197,15 +13197,15 @@ function carLista(){ const L=carItens(), hj=carHoje(); let tot=0, html='';
   const grs=[...CAR_GRP,...new Set(L.map(x=>x.est).filter(e=>!CAR_GRP.includes(e)))];
   grs.forEach(g=>{ const rs=L.filter(x=>x.est===g).sort((a,b)=>String(a.fim||'9').localeCompare(String(b.fim||'9'))); if(!rs.length) return;
     const s=rs.reduce((a,x)=>a+(Number(x.valor)||0),0); tot+=s;
-    html+=`<tr class="pm-g ut-g"><td colspan="4">${carGrpNome(g)} <span class="pm-n">(${rs.length})</span></td><td class="car-n">${s?cgNum(s)+' €':''}</td><td colspan="2"></td></tr>`;
+    html+=`<tr class="pm-g ut-g"><td colspan="4">${carGrpNome(g)} <span class="pm-n">(${rs.length})</span></td><td class="car-n">${s?cgNum(s)+' €':''}</td><td colspan="3"></td></tr>`;
     html+=rs.map(x=>{ const at=carAtraso(x);
       const dbl=x.tipo==='prev'?`carEditar('${esc(x.id)}')`:`defPg=null;cgAbrir('${esc(x.id)}')`;
       return `<tr class="ut-r${x.tipo==='prev'?' car-prev':''}" ondblclick="${dbl}" title="${x.tipo==='prev'?'Duplo clique para editar a previsão':'Duplo clique para abrir a obra'}${x.obs?' · '+esc(x.obs):''}">
         <td style="white-space:nowrap">${esc(x.cod)}</td><td style="white-space:nowrap"><b>${esc(x.sig)}</b></td><td>${esc(x.nome)}</td>
         <td style="white-space:nowrap"${at?' class="car-atr" title="Data de fim ultrapassada e obra ainda não concluída"':''}>${x.fim?fmtDate(x.fim):'—'}</td>
-        <td class="car-n">${x.valor!=null&&x.valor!==''?cgNum(x.valor)+' €':'—'}</td><td>${esc(carNomes(x.fisc))||'<span class="car-mut">—</span>'}</td><td>${esc(carNomes(x.cso))||'<span class="car-mut">—</span>'}</td></tr>`; }).join(''); });
-  return `<div class="pm-wrap"><table class="data-table pm-tbl ut-tbl car-tbl"><thead><tr><th>Id</th><th>Sigla</th><th>Obra</th><th>Data de Fim</th><th class="car-n">Valor</th><th>Fiscal</th><th>CSO</th></tr></thead>
-    <tbody>${html||'<tr><td colspan="7">Sem obras.</td></tr>'}${html?`<tr class="car-tot"><td colspan="4">Total</td><td class="car-n">${cgNum(tot)} €</td><td colspan="2"></td></tr>`:''}</tbody></table></div>`; }
+        <td class="car-n">${x.valor!=null&&x.valor!==''?cgNum(x.valor)+' €':'—'}</td><td>${esc(carNomes(x.fisc))||'<span class="car-mut">—</span>'}</td><td>${esc(carNomes(x.cso))||'<span class="car-mut">—</span>'}</td><td class="car-xc">${x.tipo==='prev'?`<button class="car-x" title="Eliminar previsão" onclick="event.stopPropagation();carEliminar('${esc(x.id)}')">×</button>`:''}</td></tr>`; }).join(''); });
+  return `<div class="pm-wrap"><table class="data-table pm-tbl ut-tbl car-tbl"><thead><tr><th>Id</th><th>Sigla</th><th>Obra</th><th>Data de Fim</th><th class="car-n">Valor</th><th>Fiscal</th><th>CSO</th><th class="car-xc"></th></tr></thead>
+    <tbody>${html||'<tr><td colspan="8">Sem obras.</td></tr>'}${html?`<tr class="car-tot"><td colspan="4">Total</td><td class="car-n">${cgNum(tot)} €</td><td colspan="3"></td></tr>`:''}</tbody></table></div>`; }
 /* ---------- Timeline ---------- */
 const CAR_MES=['J','F','M','A','M','J','J','A','S','O','N','D'], CAR_MESN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 function carTimeline(modo){ const soFim=modo==='fim', hj=carHoje(), Lall=carItens();
@@ -13273,14 +13273,15 @@ window.carEditar=function(id){ const p=id?(carPrev||[]).find(x=>x.id===id):null;
     <div class="cg-rtxt" style="margin-top:8px"><span class="cg-rl"><span class="dl-t">Observações</span></span><textarea class="cg-ta" id="cp-obs">${esc(p&&p.obs||'')}</textarea></div></div>`,
     [{label:'Cancelar',cls:'btn-outline',fn:'closeModal()'},{label:'Gravar',cls:'btn-gold',fn:`carGravar(${p?`'${esc(p.id)}'`:'null'})`}],'modal-doc modal-df-l',
     p?dfDel(`carEliminar('${esc(p.id)}')`):''); setTimeout(()=>{ const e=document.getElementById('cp-cod'); if(e) e.focus(); },60); };
-window.carGravar=async function(id){ const g=k=>(document.getElementById(k)||{}).value||''; const cks=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value);
+window.carGravar=async function(id){ if(window.__carGrv) return; const g=k=>(document.getElementById(k)||{}).value||''; const cks=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value);
   const o={codigo:g('cp-cod').trim()||null,sigla:g('cp-sig').trim(),nome:g('cp-nome').trim(),inicio:g('cp-ini')||null,fim:g('cp-fim')||null,valor:carNumLer(g('cp-val')),fiscais:cks('cp-fisc'),csos:cks('cp-cso'),obs:g('cp-obs').trim()||null};
   const falta=[!o.sigla&&'Sigla',!o.nome&&'Nome',!o.inicio&&'Início',!o.fim&&'Data de Fim'].filter(Boolean); if(falta.length){ alert('Preencha: '+falta.join(', ')+'.'); return; }
   if(o.fim<o.inicio){ alert('A Data de Fim não pode ser anterior ao Início.'); return; }
   if(Number.isNaN(o.valor)){ alert('Valor inválido. Ex.: 1 250 000,00'); return; }
+  window.__carGrv=1;
   try{ if(id){ await sb.patch('sego_carteira_prev',id,o); Object.assign((carPrev||[]).find(x=>x.id===id),o); }
     else { o.id=uid(); o.criado_por=(currentUser&&currentUser.nome)||null; await sb.post('sego_carteira_prev',o); carPrev.push(o); }
-    closeModal(); render(); }catch(e){ alert('Erro ao gravar: '+e.message); } };
+    closeModal(); render(); }catch(e){ alert('Erro ao gravar: '+e.message); } finally{ window.__carGrv=0; } };
 window.carEliminar=async function(id){ const p=(carPrev||[]).find(x=>x.id===id); if(!p) return; if(!confirm('Eliminar a previsão «'+(p.sigla||p.nome)+'»? Não pode ser desfeito.')) return;
   try{ await sb.delete('sego_carteira_prev',id); carPrev=carPrev.filter(x=>x.id!==id); closeModal(); render(); }catch(e){ alert('Erro ao eliminar: '+e.message); } };
 (function(){ const st=document.createElement('style'); st.textContent=`
@@ -13330,6 +13331,8 @@ window.carEliminar=async function(id){ const p=(carPrev||[]).find(x=>x.id===id);
   .car-leg .car-hc{position:static;display:inline-block;width:18px;height:14px;line-height:14px} .car-hjl{display:inline-block;width:0;height:14px;border-left:2px solid var(--danger)}
   .cg-dform.car-form .cg-r .cg-rv{flex:0 0 240px !important;width:240px !important}
   .cg-dform.car-form .cg-r{cursor:text}
+  .car-tbl .car-xc{width:28px;text-align:center}
+  .car-x{color:var(--danger);cursor:pointer;font-weight:700;border:1px solid var(--danger);border-radius:4px;background:none;font-size:13px;width:20px;height:20px;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1}
   .car-rck{margin-top:6px} .car-cks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;line-height:22px} .car-cks label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
 `; document.head.appendChild(st); })();
 document.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('.cg-dform .cg-r'); if(!r||e.target.closest('input,select,textarea,button,a,label')) return;
