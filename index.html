@@ -315,7 +315,7 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button type="button" id="btn-carteira" title="Carteira de Obras — prazos, valores, Fiscal e CSO; previsões e timeline" aria-label="Carteira de Obras" onclick="defAbrir('Carteira')" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></button>
     <button type="button" id="btn-def" title="Definições" aria-label="Definições" onclick="defMenuAbrir(event)" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler do SID as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.11.30.1008</span>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.11.30.1011</span>
     <div class="nav-avatar" id="nav-avatar" onclick="userMenuAbrir(event)" style="cursor:pointer" title="Utilizador">AD</div>
   </div>
 </nav>
@@ -13265,14 +13265,14 @@ window.carEditar=function(id){ const p=id?(carPrev||[]).find(x=>x.id===id):null;
   const fis=(DB.utilizadores||[]).filter(u=>u.ativo!==false&&u.role==='fiscalizacao').sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
   const ck=(nm,lista,sel)=>`<div class="car-cks">${lista.map(u=>`<label><input type="checkbox" name="${nm}" value="${esc(u.id)}" ${(sel||[]).map(String).includes(String(u.id))?'checked':''}>${esc(carCurto(u.nome))}</label>`).join('')||'<span class="car-mut">—</span>'}</div>`;
   const v=p&&p.valor!=null?cgNum(p.valor):'';
-  showModal(p?'Editar Previsão':'Nova Previsão',`<div class="cg-dform">
-    ${dfR('Id',dfIn('cp-cod',p&&p.codigo))}${dfR('Sigla',dfIn('cp-sig',p&&p.sigla),{obr:1})}${dfR('Nome',dfIn('cp-nome',p&&p.nome,' style="min-width:220px"'),{obr:1,larga:1})}
+  showModal(p?'Editar Previsão':'Nova Previsão',`<div class="cg-dform car-form">
+    ${dfR('Id',dfIn('cp-cod',p&&p.codigo,' placeholder="Código (ex.: 6C29)"'))}${dfR('Sigla',dfIn('cp-sig',p&&p.sigla,' placeholder="ex.: HTL"'),{obr:1})}${dfR('Nome',dfIn('cp-nome',p&&p.nome,' placeholder="Nome da obra"'),{obr:1})}
     ${dfR('Início',dfIn('cp-ini',p&&p.inicio,' type="date"'),{obr:1})}${dfR('Data de Fim',dfIn('cp-fim',p&&p.fim,' type="date"'),{obr:1})}
     ${dfR('Valor',dfIn('cp-val',v,' style="text-align:right" placeholder="0,00 €"'))}
     ${['Fiscal','CSO'].map(t=>`<div class="cg-rtxt car-rck"><span class="cg-rl"><span class="dl-t">${t}</span></span>${t==='CSO'?ck('cp-cso',fis.filter(u=>segoEhCSO(u)),p&&p.csos):ck('cp-fisc',fis.filter(u=>!segoEhCSO(u)),p&&p.fiscais)}</div>`).join('')}
     <div class="cg-rtxt" style="margin-top:8px"><span class="cg-rl"><span class="dl-t">Observações</span></span><textarea class="cg-ta" id="cp-obs">${esc(p&&p.obs||'')}</textarea></div></div>`,
     [{label:'Cancelar',cls:'btn-outline',fn:'closeModal()'},{label:'Gravar',cls:'btn-gold',fn:`carGravar(${p?`'${esc(p.id)}'`:'null'})`}],'modal-doc modal-df-l',
-    p?dfDel(`carEliminar('${esc(p.id)}')`):''); };
+    p?dfDel(`carEliminar('${esc(p.id)}')`):''); setTimeout(()=>{ const e=document.getElementById('cp-cod'); if(e) e.focus(); },60); };
 window.carGravar=async function(id){ const g=k=>(document.getElementById(k)||{}).value||''; const cks=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value);
   const o={codigo:g('cp-cod').trim()||null,sigla:g('cp-sig').trim(),nome:g('cp-nome').trim(),inicio:g('cp-ini')||null,fim:g('cp-fim')||null,valor:carNumLer(g('cp-val')),fiscais:cks('cp-fisc'),csos:cks('cp-cso'),obs:g('cp-obs').trim()||null};
   const falta=[!o.sigla&&'Sigla',!o.nome&&'Nome',!o.inicio&&'Início',!o.fim&&'Data de Fim'].filter(Boolean); if(falta.length){ alert('Preencha: '+falta.join(', ')+'.'); return; }
@@ -13328,8 +13328,12 @@ window.carEliminar=async function(id){ const p=(carPrev||[]).find(x=>x.id===id);
   .car-leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;padding-top:6px;border-top:1px solid var(--border-light);color:var(--text-muted)}
   .car-leg span{display:inline-flex;align-items:center;gap:5px} .car-leg .car-bar{position:static;display:inline-block;width:22px;height:12px;padding:0}
   .car-leg .car-hc{position:static;display:inline-block;width:18px;height:14px;line-height:14px} .car-hjl{display:inline-block;width:0;height:14px;border-left:2px solid var(--danger)}
+  .cg-dform.car-form .cg-r .cg-rv{flex:0 0 240px !important;width:240px !important}
+  .cg-dform.car-form .cg-r{cursor:text}
   .car-rck{margin-top:6px} .car-cks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;line-height:22px} .car-cks label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
 `; document.head.appendChild(st); })();
+document.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('.cg-dform .cg-r'); if(!r||e.target.closest('input,select,textarea,button,a,label')) return;
+  const c=r.querySelector('input:not([type=checkbox]):not([type=radio]):not([disabled]),select:not([disabled]),textarea'); if(c){ c.focus(); if(c.showPicker&&c.type==='date') try{ c.showPicker(); }catch(x){} } });
 function renderDefinicoes(app){
   if(!cgPodeEditar()){ defPg=null; render(); return; }
   if(defPg==='entidades') return renderEntidades(app);
