@@ -315,7 +315,7 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button type="button" id="btn-carteira" title="Carteira de Obras — prazos, valores, Fiscal e CSO; previsões e timeline" aria-label="Carteira de Obras" onclick="defAbrir('Carteira')" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></button>
     <button type="button" id="btn-def" title="Definições" aria-label="Definições" onclick="defMenuAbrir(event)" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.14.1946</span>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.14.1954</span>
     <div class="nav-avatar" id="nav-avatar" onclick="userMenuAbrir(event)" style="cursor:pointer" title="Utilizador">AD</div>
   </div>
 </nav>
@@ -13220,14 +13220,14 @@ const carAj=id=>(carPrev||[]).find(p=>p.obra_id&&String(p.obra_id)===String(id))
 const carIgual=(a,b)=>Array.isArray(a)||Array.isArray(b)?JSON.stringify([...(a||[])].map(String).sort())===JSON.stringify([...(b||[])].map(String).sort()):(a==null||a===''?'':String(a))===(b==null||b===''?'':String(b));
 const carFmtCampo=(k,v)=>k==='ini'||k==='fim'?(v?fmtDate(v):'—'):k==='valor'?(v!=null&&v!==''?cgNum(v)+' €':'—'):k==='fisc'||k==='cso'?(carNomes(v||[])||'—'):(v||'—');
 function carBase(o){ const e=carEquipa(o);
-  return {tipo:'obra',id:o.id,cod:o.codigo||'',sig:o.sigla||'',nome:o.nome||'',ini:o.inicioReal||o.dataConsignacao||o.inicioPrevisto||'',fim:o.fimReal||cgFimAtual(o)||'',fimReal:!!o.fimReal,valor:o.valorObra??null,est:o.estado||'Em Curso',fisc:e.fisc,cso:e.cso,obs:'',afp:null,afr:null}; }
+  return {tipo:'obra',id:o.id,cod:o.codigo||'',sig:o.sigla||'',nome:o.nome||'',ini:o.inicioReal||o.dataConsignacao||o.inicioPrevisto||'',fim:o.fimReal||cgFimAtual(o)||'',fimReal:!!o.fimReal,valor:o.valorObra??null,est:o.estado||'Em Curso',fisc:e.fisc,cso:e.cso,obs:'',afp:null,afr:null,avc:null}; }
 function carItens(){ const L=[];
   (DB.obras||[]).filter(o=>!o.comFases&&!CAR_TESTE(o)).forEach(o=>{ const b=carBase(o), a=carAj(o.id), x={...b,alt:{}};
     if(a) CAR_CAMPOS.forEach(([c,k])=>{ const v=a[c]; if(v==null||(c!=='fiscais'&&c!=='csos'&&v==='')) return; const nv=(c==='fiscais'||c==='csos')?v.map(String):v;
       if(!carIgual(nv,b[k])){ x[k]=nv; x.alt[k]=b[k]; if(k==='fim') x.fimReal=false; } });
-    if(a){ x.afp=a.afet_prev??null; x.afr=a.afet_real??null; }
+    if(a){ x.afp=a.afet_prev??null; x.afr=a.afet_real??null; x.avc=a.avenca??null; }
     L.push(x); });
-  (carPrev||[]).filter(p=>!p.obra_id).forEach(p=>L.push({tipo:'prev',id:p.id,cod:p.codigo||'',sig:p.sigla||'',nome:p.nome||'',ini:p.inicio||'',fim:p.fim||'',valor:p.valor,est:'Prevista',fisc:(p.fiscais||[]).map(String),cso:(p.csos||[]).map(String),obs:p.obs||'',afp:p.afet_prev??null,afr:p.afet_real??null}));
+  (carPrev||[]).filter(p=>!p.obra_id).forEach(p=>L.push({tipo:'prev',id:p.id,cod:p.codigo||'',sig:p.sigla||'',nome:p.nome||'',ini:p.inicio||'',fim:p.fim||'',valor:p.valor,est:'Prevista',fisc:(p.fiscais||[]).map(String),cso:(p.csos||[]).map(String),obs:p.obs||'',afp:p.afet_prev??null,afr:p.afet_real??null,avc:p.avenca??null}));
   return L.filter(x=>carConc||x.est!=='Concluída'); }
 const CAR_IC_ALT='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const carAltTit=x=>'Alterado na Carteira (a obra no SEGO não muda)\n'+Object.keys(x.alt||{}).map(k=>CAR_ROT[k]+' — no SEGO: '+carFmtCampo(k,x.alt[k])).join('\n');
@@ -13250,12 +13250,12 @@ async function renderCarteira(app){
   const nav=dfNav('Carteira de Obras',["carEditar(null)",'Nova Previsão']);
   app.innerHTML=`<button class="back-btn" onclick="defPg=null;render()">← Voltar</button>${nav}${carMenu()}${carVista==='lista'?carLista():carTimeline(carVista)}`;
   permTopo(); }
-function carLista(){ const L=carItens().filter(x=>carLst==='prev'?x.tipo==='prev':x.tipo==='obra'), hj=carHoje(); let tot=0, tAp=0, tAr=0, html='';
+function carLista(){ const L=carItens().filter(x=>carLst==='prev'?x.tipo==='prev':x.tipo==='obra'), hj=carHoje(); let tot=0, tAp=0, tAr=0, tAv=0, html='';
   const pct=v=>v!=null&&v!==''&&!isNaN(Number(v))?String(Math.round(Number(v)*10)/10).replace('.',',')+'%':'—';
   const grs=[...CAR_GRP,...new Set(L.map(x=>x.est).filter(e=>!CAR_GRP.includes(e)))];
   grs.forEach(g=>{ const rs=L.filter(x=>x.est===g).sort((a,b)=>String(a.fim||'9').localeCompare(String(b.fim||'9'))); if(!rs.length) return;
-    const s=rs.reduce((a,x)=>a+(Number(x.valor)||0),0), sp=rs.reduce((a,x)=>a+(Number(x.afp)||0),0), sr=rs.reduce((a,x)=>a+(Number(x.afr)||0),0); tot+=s; tAp+=sp; tAr+=sr;
-    html+=`<tr class="pm-g ut-g"><td colspan="5">${carGrpNome(g)} <span class="pm-n">(${rs.length})</span></td><td class="car-n">${s?cgNum(s)+' €':''}</td><td colspan="2"></td><td class="car-c">${sp?pct(sp):''}</td><td class="car-c">${sr?pct(sr):''}</td><td></td></tr>`;
+    const s=rs.reduce((a,x)=>a+(Number(x.valor)||0),0), sp=rs.reduce((a,x)=>a+(Number(x.afp)||0),0), sr=rs.reduce((a,x)=>a+(Number(x.afr)||0),0), sv=rs.reduce((a,x)=>a+(Number(x.avc)||0),0); tot+=s; tAp+=sp; tAr+=sr; tAv+=sv;
+    html+=`<tr class="pm-g ut-g"><td colspan="5">${carGrpNome(g)} <span class="pm-n">(${rs.length})</span></td><td class="car-n">${s?cgNum(s)+' €':''}</td><td colspan="2"></td><td class="car-c">${sp?pct(sp):''}</td><td class="car-c">${sr?pct(sr):''}</td><td class="car-n">${sv?cgNum(sv)+' €':''}</td><td></td></tr>`;
     html+=rs.map(x=>{ const at=carAtraso(x), A=x.alt||{};
       const cel=(k,conteudo,cls,st)=>`<td class="${[cls,k in A?'car-alt':''].filter(Boolean).join(' ')}"${st?` style="${st}"`:''}${k in A?` title="No SEGO: ${esc(carFmtCampo(k,A[k]))}"`:''}>${k in A&&k!=='nome'&&(cls||'').includes('car-n')?`<span class="car-ica car-ica0 l">${CAR_IC_ALT}</span>`:''}${conteudo}${k in A&&k!=='nome'&&!(cls||'').includes('car-n')?`<span class="car-ica car-ica0">${CAR_IC_ALT}</span>`:''}</td>`;
       const dbl=x.tipo==='prev'?`carEditar('${esc(x.id)}')`:`carEditarObra('${esc(x.id)}')`;
@@ -13263,9 +13263,9 @@ function carLista(){ const L=carItens().filter(x=>carLst==='prev'?x.tipo==='prev
         ${cel('cod',esc(x.cod),'','white-space:nowrap')}${cel('sig',`<b>${esc(x.sig)}</b>`,'','white-space:nowrap')}${cel('nome',esc(x.nome)+carIcAlt(x))}
         ${cel('ini',x.ini?fmtDate(x.ini):'—','car-c','white-space:nowrap')}
         ${cel('fim',x.fim?fmtDate(x.fim):'—',at?'car-atr car-c':'car-c','white-space:nowrap')}
-        ${cel('valor',x.valor!=null&&x.valor!==''?cgNum(x.valor)+' €':'—','car-n')}${cel('fisc',esc(carNomes(x.fisc))||'<span class="car-mut">—</span>')}${cel('cso',esc(carNomes(x.cso))||'<span class="car-mut">—</span>','car-c')}<td class="car-c">${pct(x.afp)}</td><td class="car-c">${pct(x.afr)}</td><td class="car-xc">${x.tipo==='prev'?`<button class="car-x" title="Eliminar previsão" onclick="event.stopPropagation();carEliminar('${esc(x.id)}')">×</button>`:''}</td></tr>`; }).join(''); });
-  return `<div class="pm-wrap"><table class="data-table pm-tbl ut-tbl car-tbl"><thead><tr><th>Id</th><th>Sigla</th><th>Obra</th><th>Data de Início</th><th>Data de Fim</th><th>Valor</th><th>Fiscal</th><th>CSO</th><th title="Afetação prevista da Fiscalização (%)">Afet Prev</th><th title="Afetação real da Fiscalização (%)">Afet Real</th><th class="car-xc"></th></tr></thead>
-    <tbody>${html||`<tr><td colspan="11">${carLst==='prev'?'Sem obras previstas — use + para criar.':'Sem obras.'}</td></tr>`}${html?`<tr class="car-tot"><td colspan="5">Total</td><td class="car-n">${cgNum(tot)} €</td><td colspan="2"></td><td class="car-c">${tAp?pct(tAp):''}</td><td class="car-c">${tAr?pct(tAr):''}</td><td></td></tr>`:''}</tbody></table></div>`; }
+        ${cel('valor',x.valor!=null&&x.valor!==''?cgNum(x.valor)+' €':'—','car-n')}${cel('fisc',esc(carNomes(x.fisc))||'<span class="car-mut">—</span>')}${cel('cso',esc(carNomes(x.cso))||'<span class="car-mut">—</span>','car-c')}<td class="car-c">${pct(x.afp)}</td><td class="car-c">${pct(x.afr)}</td><td class="car-n">${x.avc!=null&&x.avc!==''?cgNum(x.avc)+' €':'—'}</td><td class="car-xc">${x.tipo==='prev'?`<button class="car-x" title="Eliminar previsão" onclick="event.stopPropagation();carEliminar('${esc(x.id)}')">×</button>`:''}</td></tr>`; }).join(''); });
+  return `<div class="pm-wrap"><table class="data-table pm-tbl ut-tbl car-tbl"><thead><tr><th>Id</th><th>Sigla</th><th>Obra</th><th>Data de Início</th><th>Data de Fim</th><th>Valor</th><th>Fiscal</th><th>CSO</th><th title="Afetação prevista da Fiscalização (%)">Afet Prev</th><th title="Afetação real da Fiscalização (%)">Afet Real</th><th title="Avença mensal (€)">Avença</th><th class="car-xc"></th></tr></thead>
+    <tbody>${html||`<tr><td colspan="12">${carLst==='prev'?'Sem obras previstas — use + para criar.':'Sem obras.'}</td></tr>`}${html?`<tr class="car-tot"><td colspan="5">Total</td><td class="car-n">${cgNum(tot)} €</td><td colspan="2"></td><td class="car-c">${tAp?pct(tAp):''}</td><td class="car-c">${tAr?pct(tAr):''}</td><td class="car-n">${tAv?cgNum(tAv)+' €':''}</td><td></td></tr>`:''}</tbody></table></div>`; }
 /* ---------- Timeline ---------- */
 const CAR_MES=['J','F','M','A','M','J','J','A','S','O','N','D'], CAR_MESN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 function carTimeline(modo){ const soFim=modo==='fim', hj=carHoje(), Lall=carItens();
@@ -13333,13 +13333,13 @@ function carFormHTML(v,b){ // v: valores a mostrar · b: valores do SEGO (só na
     ${R('ini','Início',dfIn('cp-ini',v.ini,' type="date"'+t('ini')),{obr:!b})}${R('fim','Data de Fim',dfIn('cp-fim',v.fim,' type="date"'+t('fim')),{obr:!b})}
     ${R('valor','Valor',dfIn('cp-val',v.valor!=null&&v.valor!==''?cgNum(v.valor):'',' style="text-align:right" placeholder="0,00 €"'+t('valor')))}
     ${[['fisc','Fiscal','cp-fisc',fis.filter(u=>!segoEhCSO(u))],['cso','CSO','cp-cso',fis.filter(u=>segoEhCSO(u))]].map(([k,l,nm,lst])=>`<div class="cg-rtxt car-rck"><span class="cg-rl"><span class="dl-t">${l}${ic(k)}</span></span>${ck(nm,lst,v[k])}</div>`).join('')}
-    <div style="margin-top:6px"></div>${dfR('Afet Prev',dfIn('cp-afp',v.afp!=null?String(v.afp).replace('.',','):'',' style="text-align:right" placeholder="%" title="Afetação prevista da Fiscalização (%)"'))}${dfR('Afet Real',dfIn('cp-afr',v.afr!=null?String(v.afr).replace('.',','):'',' style="text-align:right" placeholder="%" title="Afetação real da Fiscalização (%)"'))}
+    <div style="margin-top:6px"></div>${dfR('Afet Prev',dfIn('cp-afp',v.afp!=null?String(v.afp).replace('.',','):'',' style="text-align:right" placeholder="%" title="Afetação prevista da Fiscalização (%)"'))}${dfR('Afet Real',dfIn('cp-afr',v.afr!=null?String(v.afr).replace('.',','):'',' style="text-align:right" placeholder="%" title="Afetação real da Fiscalização (%)"'))}${dfR('Avença',dfIn('cp-avc',v.avc!=null&&v.avc!==''?cgNum(v.avc):'',' style="text-align:right" placeholder="0,00 €"'))}
     <div class="cg-rtxt" style="margin-top:8px"><span class="cg-rl"><span class="dl-t">Observações</span></span><textarea class="cg-ta" id="cp-obs">${esc(v.obs||'')}</textarea></div></div>`; }
 function carFormLer(){ const g=k=>(document.getElementById(k)||{}).value||''; const cks=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value);
-  return {cod:g('cp-cod').trim(),sig:g('cp-sig').trim(),nome:g('cp-nome').trim(),ini:g('cp-ini'),fim:g('cp-fim'),valor:carNumLer(g('cp-val')),afp:carNumLer(g('cp-afp').replace('%','')),afr:carNumLer(g('cp-afr').replace('%','')),fisc:cks('cp-fisc'),cso:cks('cp-cso'),obs:g('cp-obs').trim()}; }
+  return {cod:g('cp-cod').trim(),sig:g('cp-sig').trim(),nome:g('cp-nome').trim(),ini:g('cp-ini'),fim:g('cp-fim'),valor:carNumLer(g('cp-val')),afp:carNumLer(g('cp-afp').replace('%','')),afr:carNumLer(g('cp-afr').replace('%','')),avc:carNumLer(g('cp-avc')),fisc:cks('cp-fisc'),cso:cks('cp-cso'),obs:g('cp-obs').trim()}; }
 const carFoco1=()=>setTimeout(()=>{ const e=document.getElementById('cp-cod'); if(e) e.focus(); },60);
 window.carEditar=function(id){ const p=id?(carPrev||[]).find(x=>x.id===id):null; if(id&&!p) return;
-  const v=p?{cod:p.codigo,sig:p.sigla,nome:p.nome,ini:p.inicio,fim:p.fim,valor:p.valor,afp:p.afet_prev,afr:p.afet_real,fisc:(p.fiscais||[]).map(String),cso:(p.csos||[]).map(String),obs:p.obs}:{};
+  const v=p?{cod:p.codigo,sig:p.sigla,nome:p.nome,ini:p.inicio,fim:p.fim,valor:p.valor,afp:p.afet_prev,afr:p.afet_real,avc:p.avenca,fisc:(p.fiscais||[]).map(String),cso:(p.csos||[]).map(String),obs:p.obs}:{};
   showModal(p?'Editar Previsão':'Nova Previsão',carFormHTML(v,null),
     [{label:'Cancelar',cls:'btn-outline',fn:'closeModal()'},{label:'Gravar',cls:'btn-gold',fn:`carGravar(${p?`'${esc(p.id)}'`:'null'})`}],'modal-doc modal-df-l',
     p?dfDel(`carEliminar('${esc(p.id)}')`):''); carFoco1(); };
@@ -13353,13 +13353,14 @@ window.carGravarObra=async function(oid){ if(window.__carGrv) return; const o=(D
   const b=carBase(o), f=carFormLer(), a=carAj(oid);
   if(Number.isNaN(f.valor)){ alert('Valor inválido. Ex.: 1 250 000,00'); return; }
   if([f.afp,f.afr].some(Number.isNaN)){ alert('Afetação inválida. Ex.: 50'); return; }
+  if(Number.isNaN(f.avc)){ alert('Avença inválida. Ex.: 2 500,00'); return; }
   const ini=f.ini||b.ini, fim=f.fim||b.fim; if(ini&&fim&&fim<ini){ alert('A Data de Fim não pode ser anterior ao Início.'); return; }
   const row={}; let algum=false;
   CAR_CAMPOS.forEach(([c,k])=>{ const nv=f[k]; let val=null;
     if(k==='obs') val=nv||null; else if(!(nv==null||nv==='')&&!carIgual(nv,b[k])) val=nv;
     if((k==='fisc'||k==='cso')&&carIgual(nv,b[k])) val=null;
     row[c]=val; if(val!=null) algum=true; });
-  row.afet_prev=f.afp; row.afet_real=f.afr; if(f.afp!=null||f.afr!=null) algum=true;
+  row.afet_prev=f.afp; row.afet_real=f.afr; row.avenca=f.avc; if(f.afp!=null||f.afr!=null||f.avc!=null) algum=true;
   window.__carGrv=1;
   try{ if(!algum){ if(a){ await sb.delete('sego_carteira_prev',a.id); carPrev=carPrev.filter(p=>p!==a); } }
     else if(a){ await sb.patch('sego_carteira_prev',a.id,row); Object.assign(a,row); }
@@ -13368,8 +13369,9 @@ window.carGravarObra=async function(oid){ if(window.__carGrv) return; const o=(D
 window.carReporObra=async function(oid){ const a=carAj(oid); if(!a) return; if(!confirm('Apagar as alterações feitas na Carteira e voltar aos dados do SEGO?')) return;
   try{ await sb.delete('sego_carteira_prev',a.id); carPrev=carPrev.filter(p=>p!==a); closeModal(); render(); }catch(e){ alert('Erro: '+e.message); } };
 window.carGravar=async function(id){ if(window.__carGrv) return; const f=carFormLer();
-  const o={codigo:f.cod||null,sigla:f.sig,nome:f.nome,inicio:f.ini||null,fim:f.fim||null,valor:f.valor,afet_prev:f.afp,afet_real:f.afr,fiscais:f.fisc,csos:f.cso,obs:f.obs||null};
+  const o={codigo:f.cod||null,sigla:f.sig,nome:f.nome,inicio:f.ini||null,fim:f.fim||null,valor:f.valor,afet_prev:f.afp,afet_real:f.afr,avenca:f.avc,fiscais:f.fisc,csos:f.cso,obs:f.obs||null};
   if([f.afp,f.afr].some(Number.isNaN)){ alert('Afetação inválida. Ex.: 50'); return; }
+  if(Number.isNaN(f.avc)){ alert('Avença inválida. Ex.: 2 500,00'); return; }
   const falta=[!o.sigla&&'Sigla',!o.nome&&'Nome',!o.inicio&&'Início',!o.fim&&'Data de Fim'].filter(Boolean); if(falta.length){ alert('Preencha: '+falta.join(', ')+'.'); return; }
   if(o.fim<o.inicio){ alert('A Data de Fim não pode ser anterior ao Início.'); return; }
   if(Number.isNaN(o.valor)){ alert('Valor inválido. Ex.: 1 250 000,00'); return; }
