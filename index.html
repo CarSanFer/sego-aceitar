@@ -314,8 +314,8 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);border-radius:4px;padding:3px 8px;font-size:11px;font-family:Calibri,sans-serif;display:none;align-items:center;gap:4px" id="btn-backup" title="Backup completo das bases de dados (JSON)" onclick="segoBackup()">💾 Backup</button>
     <button type="button" id="btn-carteira" title="Carteira de Obras — prazos, valores, Fiscal e CSO; previsões e timeline" aria-label="Carteira de Obras" onclick="defAbrir('Carteira')" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></button>
     <button type="button" id="btn-def" title="Definições" aria-label="Definições" onclick="defMenuAbrir(event)" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-    <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler do SID as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.14.1002</span>
+    <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.14.1946</span>
     <div class="nav-avatar" id="nav-avatar" onclick="userMenuAbrir(event)" style="cursor:pointer" title="Utilizador">AD</div>
   </div>
 </nav>
@@ -416,7 +416,7 @@ window.segoSync=async function(){
     const h=new Date().toLocaleTimeString('pt-PT').slice(0,5);
     if(b) b.title='Sincronizado às '+h+' — clique para sincronizar de novo';
     let t=document.getElementById('sego-sync-ok'); if(!t){ t=document.createElement('div'); t.id='sego-sync-ok'; t.style.cssText='position:fixed;right:16px;top:52px;background:#1A7A4A;color:#fff;border-radius:4px;padding:6px 12px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.25)'; document.body.appendChild(t); }
-    t.textContent='✓ Sincronizado com o SID às '+h; t.style.display='block'; clearTimeout(window.__syncT); window.__syncT=setTimeout(()=>{ t.style.display='none'; },2500);
+    t.textContent='✓ Sincronizado às '+h; t.style.display='block'; clearTimeout(window.__syncT); window.__syncT=setTimeout(()=>{ t.style.display='none'; },2500);
   }catch(e){ alert('Erro ao sincronizar: '+e.message); }
   finally{ if(b) b.classList.remove('a-rodar'); }
 };
@@ -4062,12 +4062,12 @@ window.abrirPublicar=function(relId){
     opcionais=people.filter(u=>!(u.role==='dono_obra'||u.role==='empreiteiro')||segoEhCSO(u)).filter(u=>!ccAuto.some(c=>c.email===u.email));
   }
   opcionais=opcionais.filter(u=>!obrig.some(x=>x.email===u.email)&&!ccAuto.some(x=>x.email===u.email));
-  const ccHtml=ccAuto.length?('<div style="font-size:12px;margin-bottom:4px;color:var(--text-muted)"><b>Com conhecimento (Cc) automático:</b></div><div style="border:1px solid var(--border-light);border-radius:var(--radius);padding:4px 10px;margin-bottom:14px;background:#F7F9FC">'+ccAuto.map(u=>'<div style="padding:4px 0;font-size:13px"><b>'+(u.nome||u.email)+'</b> <span style="color:var(--text-muted)">· '+(roleL[u.role]||'')+' · '+u.email+'</span></div>').join('')+'</div>'):(_ehRSO?'<div style="font-size:12px;margin-bottom:14px;padding:6px 10px;border-left:3px solid #E0B000;background:#FFF8E1"><b>Sem CSO associada a esta obra</b> — o RSO não segue para nenhuma CSO. Associe a CSO à obra no SID (ficha do utilizador ou equipa de Fiscalização da obra).</div>':'');
+  const ccHtml=ccAuto.length?('<div style="font-size:12px;margin-bottom:4px;color:var(--text-muted)"><b>Com conhecimento (Cc) automático:</b></div><div style="border:1px solid var(--border-light);border-radius:var(--radius);padding:4px 10px;margin-bottom:14px;background:#F7F9FC">'+ccAuto.map(u=>'<div style="padding:4px 0;font-size:13px"><b>'+(u.nome||u.email)+'</b> <span style="color:var(--text-muted)">· '+(roleL[u.role]||'')+' · '+u.email+'</span></div>').join('')+'</div>'):(_ehRSO?'<div style="font-size:12px;margin-bottom:14px;padding:6px 10px;border-left:3px solid #E0B000;background:#FFF8E1"><b>Sem CSO associada a esta obra</b> — o RSO não segue para nenhuma CSO. Associe a CSO à obra (ficha do utilizador ou equipa de Fiscalização da obra).</div>':'');
   const link=location.origin+'/?doc='+encodeURIComponent(relId);
   const obraTxt=((o.sigla?o.sigla+' — ':'')+(o.nome||'')).trim();
   const defMsg='Disponibiliza-se o '+_sigla+' '+relNumero(rel)+' da Obra '+obraTxt+', cujo link de acesso é:';
-  const obrigHtml=obrig.length?obrig.map(u=>`<div style="padding:4px 0;font-size:13px"><b>${u.nome||u.email}</b> <span style="color:var(--text-muted)">· ${roleL[u.role]} · ${u.email}</span></div>`).join(''):('<div style="font-size:12px;color:var(--danger)">— sem '+(_ehSeg?'Empreiteiro':'Dono de Obra / Empreiteiro')+' com email nesta obra (verifique o SID) —</div>');
-  const opts=opcionais.length?opcionais.map(u=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0"><input type="checkbox" class="pub-cb" value="${u.email}" data-nome="${(u.nome||'').replace(/"/g,'')}"><span style="font-size:13px">${u.nome||u.email} <span style="color:var(--text-muted)">· ${roleL[u.role]}${segoEhCSO(u)?' · CSO':''} · ${u.email}</span></span></label>`).join(''):('<div style="font-size:12px;color:var(--text-muted)">'+(_ehSeg?'Sem elementos do Dono de Obra com email nesta obra (verifique a ficha da obra no SID).':'Sem outros intervenientes com email nesta obra.')+'</div>');
+  const obrigHtml=obrig.length?obrig.map(u=>`<div style="padding:4px 0;font-size:13px"><b>${u.nome||u.email}</b> <span style="color:var(--text-muted)">· ${roleL[u.role]} · ${u.email}</span></div>`).join(''):('<div style="font-size:12px;color:var(--danger)">— sem '+(_ehSeg?'Empreiteiro':'Dono de Obra / Empreiteiro')+' com email nesta obra (verifique os intervenientes da obra) —</div>');
+  const opts=opcionais.length?opcionais.map(u=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0"><input type="checkbox" class="pub-cb" value="${u.email}" data-nome="${(u.nome||'').replace(/"/g,'')}"><span style="font-size:13px">${u.nome||u.email} <span style="color:var(--text-muted)">· ${roleL[u.role]}${segoEhCSO(u)?' · CSO':''} · ${u.email}</span></span></label>`).join(''):('<div style="font-size:12px;color:var(--text-muted)">'+(_ehSeg?'Sem elementos do Dono de Obra com email nesta obra (verifique a ficha da obra).':'Sem outros intervenientes com email nesta obra.')+'</div>');
   showModal('Publicar e enviar — '+_sigla+' '+relNumero(rel),`
     ${_ehRSO?rsoSemanaCampoHTML((rel.conteudo&&rel.conteudo.dados&&rel.conteudo.dados.semanaIni)||'','Confirme a semana deste RSO antes de publicar.'):''}
     <div style="font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:4px">Mensagem (parametrizável)</div>
@@ -4675,7 +4675,7 @@ window.gpeModalNotif=function(titulo,obrigatorios,equipa,aoConfirmar,nota){
     <h3>${titulo}</h3>
     <div class="pe-mb">
       <div class="pe-msub"><b style="color:var(--text)">Esta notificação será enviada a:</b></div>
-      <table class="pe-seltab"><tbody>${obrigatorios.map(x=>`<tr><td><b>${esc(x.nome)}</b>${x.papel?` <span class="pe-muted">(${esc(x.papel)})</span>`:''}<br><span class="pe-muted">${esc(x.email)}</span></td></tr>`).join('')||'<tr><td class="pe-muted">— sem destinatário associado à obra (verifique o SID) —</td></tr>'}</tbody></table>
+      <table class="pe-seltab"><tbody>${obrigatorios.map(x=>`<tr><td><b>${esc(x.nome)}</b>${x.papel?` <span class="pe-muted">(${esc(x.papel)})</span>`:''}<br><span class="pe-muted">${esc(x.email)}</span></td></tr>`).join('')||'<tr><td class="pe-muted">— sem destinatário associado à obra (verifique os intervenientes da obra) —</td></tr>'}</tbody></table>
       ${nota?`<div class="pe-msub" style="margin-top:8px">${nota}</div>`:''}
       ${eq.length?`<div class="pe-fld pe-mt"><label>Com Conhecimento — Cc (opcional)</label>
         <table class="pe-seltab"><tbody>${eq.map((u,i)=>`<tr onclick="var c=document.getElementById('pe-nx-${i}');c.checked=!c.checked">
@@ -4751,7 +4751,7 @@ async function peNotificar(d,destinos,mensagem,rotulo,cc){
   let ccLista=(Array.isArray(cc)?cc:[]).filter(Boolean);
   ({para:lista,cc:ccLista}=segoNotifFinal('pe',d,peObra(),lista,ccLista));   // regras da obra (Definições → Permissões)
   const et=`Notificação → ${rotulo}${lista.length?' ('+lista.join(', ')+')':''}${ccLista.length?' · Cc: '+ccLista.join(', '):''}: ${mensagem}`;
-  if(!lista.length){ peRegistar(d,et+' [sem destinatário na obra — verifique a ficha no SID]'); alert('Sem destinatário associado à obra — a notificação não foi enviada. Verifique os intervenientes no SID.'); return; }
+  if(!lista.length){ peRegistar(d,et+' [sem destinatário na obra — verifique a ficha da obra]'); alert('Sem destinatário associado à obra — a notificação não foi enviada. Verifique os intervenientes da obra.'); return; }
   let ok=0;
   for(const to of [lista.join(',')]){   // um único email para todos (Para + CC)
     try{
@@ -4905,7 +4905,7 @@ async function peConfirmarEnvioProj(projId,coment,cc){
   const d=peFichaAtualDoc(); if(!d) return;
   const p=peProjetistas().find(x=>String(x.id)===String(projId));
   if(!p){ alert('Projetista inválido.'); return; }
-  if(!p.email){ alert('O projetista escolhido não tem email no SID.'); return; }
+  if(!p.email){ alert('O projetista escolhido não tem email.'); return; }
   peFecharModal();
   d.autorFiscEnvio=currentUser?currentUser.nome:''; d.estado='pendente'; d.dataEnvioProj=peHoje();
   d.comentFiscEnvio=coment||'';
@@ -5387,9 +5387,9 @@ window.peAbrirModalSemProj=function(){
   const d=peFichaAtualDoc(); if(!d) return;
   const veu=document.createElement('div'); veu.className='pe-veu'; veu.id='pe-veu';
   veu.innerHTML=`<div class="pe-modal">
-    <h3>Enviar ao Projetista — sem projetista no SID</h3>
+    <h3>Enviar ao Projetista — sem projetista na obra</h3>
     <div class="pe-mb">
-      <div class="pe-msub"><b style="color:var(--text)">Esta obra não tem projetistas (com email) associados no SID.</b></div>
+      <div class="pe-msub"><b style="color:var(--text)">Esta obra não tem projetistas (com email) associados.</b></div>
       <div class="pe-msub">O PE passa a <b>Pendente</b> sem notificação automática. Envie o pedido ao projetista por email; quando ele responder, o Superadmin regista o esclarecimento no SEGO.</div>
       <div class="pe-fld pe-mt"><label>Projetista (nome / entidade)</label><input id="pe-sp-nome" placeholder="Ex.: Gabinete XYZ — Arq. Silva"></div>
       <div class="pe-fld pe-mt"><label>Email do Projetista (opcional, só para registo)</label><input id="pe-sp-email" type="email" placeholder="projetista@exemplo.pt"></div>
@@ -5406,7 +5406,7 @@ window.peConfirmarSemProj=async function(comentExt){
   const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
   const nome=g('pe-sp-nome'), email=g('pe-sp-email'), coment=(typeof comentExt==='string')?comentExt:g('pe-sp-coment');
   if(!nome){ alert('Indique o Projetista (nome ou entidade).'); return; }
-  return peRegistarSemNotif({id:null,nome,email,esp:''},coment,(typeof comentExt==='string')?'não associado à obra, sem notificação (envio manual)':'fora do SEGO (sem projetista no SID), sem notificação');
+  return peRegistarSemNotif({id:null,nome,email,esp:''},coment,(typeof comentExt==='string')?'não associado à obra, sem notificação (envio manual)':'fora do SEGO (sem projetista na obra), sem notificação');
 };
 async function peRegistarSemNotif(p,coment,motivo){
   const d=peFichaAtualDoc(); if(!d) return;
@@ -5566,7 +5566,7 @@ async function paNotificar(d,destinos,mensagem,rotulo,cc){
   let ccLista=(Array.isArray(cc)?cc:[]).filter(Boolean);
   ({para:lista,cc:ccLista}=segoNotifFinal('pa',d,paObra(),lista,ccLista));   // regras da obra (Definições → Permissões)
   const et=`Notificação → ${rotulo}${lista.length?' ('+lista.join(', ')+')':''}${ccLista.length?' · Cc: '+ccLista.join(', '):''}: ${mensagem}`;
-  if(!lista.length){ paRegistar(d,et+' [sem destinatário na obra — verifique a ficha no SID]'); alert('Sem destinatário associado à obra — a notificação não foi enviada. Verifique os intervenientes no SID.'); return; }
+  if(!lista.length){ paRegistar(d,et+' [sem destinatário na obra — verifique a ficha da obra]'); alert('Sem destinatário associado à obra — a notificação não foi enviada. Verifique os intervenientes da obra.'); return; }
   let ok=0;
   for(const to of [lista.join(',')]){   // um único email para todos (Para + CC)
     try{
@@ -5659,7 +5659,7 @@ async function paConfirmarEnvioProj(projId,coment,cc){
   const d=paFichaAtualDoc(); if(!d) return;
   const p=paProjetistas().find(x=>String(x.id)===String(projId));
   if(!p){ alert('Projetista inválido.'); return; }
-  if(!p.email){ alert('O projetista escolhido não tem email no SID.'); return; }
+  if(!p.email){ alert('O projetista escolhido não tem email.'); return; }
   paFecharModal();
   d.autorFiscEnvio=paAutor(d.autorFiscEnvio); d.estado='pendente'; d.dataEnvioProj=peHoje();
   d.comentFiscEnvio=coment||'';
@@ -6325,7 +6325,7 @@ function paOpcoesDecisao(nome){
 window.paModalProjetista=function(){
   const d=paFichaAtualDoc(); if(!d) return;
   const projs=paProjetistas();
-  if(!projs.length){ alert('Esta obra não tem projetistas associados no SID.'); return; }
+  if(!projs.length){ alert('Esta obra não tem projetistas associados.'); return; }
   const esp=d.especialidade;
   const sug=esp?projs.filter(p=>(p.especialidades||[]).includes(esp)):[];
   const ord=sug.length?[...sug,...projs.filter(p=>!sug.includes(p))]:projs;
@@ -6420,7 +6420,7 @@ window.paModalDecisao=function(direta){
       <div class="pe-fld pe-mt"><label>${direta?'Observações':'Nota da Fiscalização'}</label><textarea id="dec-obs">${esc(d.obsFisc)}</textarea></div>
       ${paModalAnexosHtml()}
       <div class="pe-msub pe-mt"><b style="color:var(--text)">Esta notificação será enviada a:</b></div>
-      <table class="pe-seltab"><tbody>${(function(){const es=paUtilsDaObra('empreiteiro').filter(u=>u.email&&!segoEhCSO(u));return es.length?es.map(u=>`<tr><td><b>${esc(u.nome)}</b> <span class="pe-muted">(Empreiteiro)</span><br><span class="pe-muted">${esc(u.email)}</span></td></tr>`).join(''):'<tr><td class="pe-muted">— sem empreiteiro associado à obra (verifique o SID) —</td></tr>';})()}</tbody></table>
+      <table class="pe-seltab"><tbody>${(function(){const es=paUtilsDaObra('empreiteiro').filter(u=>u.email&&!segoEhCSO(u));return es.length?es.map(u=>`<tr><td><b>${esc(u.nome)}</b> <span class="pe-muted">(Empreiteiro)</span><br><span class="pe-muted">${esc(u.email)}</span></td></tr>`).join(''):'<tr><td class="pe-muted">— sem empreiteiro associado à obra (verifique os intervenientes da obra) —</td></tr>';})()}</tbody></table>
       ${(function(){
         const emps=new Set(paUtilsDaObra('empreiteiro').filter(u=>u.email&&!segoEhCSO(u)).map(u=>u.email));
         const eq=paEquipaDaObra().filter(u=>!emps.has(u.email));
@@ -6588,7 +6588,7 @@ async function pbNotificar(d,destinos,mensagem,rotulo,cc){
   let ccLista=(Array.isArray(cc)?cc:[]).filter(Boolean);
   ({para:lista,cc:ccLista}=segoNotifFinal('pb',d,pbObra(),lista,ccLista));   // regras da obra (Definições → Permissões)
   const et=`Notificação → ${rotulo}${lista.length?' ('+lista.join(', ')+')':''}${ccLista.length?' · Cc: '+ccLista.join(', '):''}: ${mensagem}`;
-  if(!lista.length){ pbRegistar(d,et+' [sem destinatário na obra — verifique a ficha no SID]'); alert('Sem destinatário associado à obra — a notificação não foi enviada. Verifique os intervenientes no SID.'); return; }
+  if(!lista.length){ pbRegistar(d,et+' [sem destinatário na obra — verifique a ficha da obra]'); alert('Sem destinatário associado à obra — a notificação não foi enviada. Verifique os intervenientes da obra.'); return; }
   let ok=0;
   for(const to of [lista.join(',')]){   // um único email para todos (Para + CC)
     try{
@@ -6920,7 +6920,7 @@ window.pbModalDecisao=function(){
       </tbody></table>
       <div class="pe-fld pe-mt"><label>Observações</label><textarea id="pbd-obs">${esc(d.observacoes)}</textarea></div>
       <div class="pe-msub pe-mt"><b style="color:var(--text)">Esta notificação será enviada a:</b></div>
-      <table class="pe-seltab"><tbody>${(function(){const es=pbUtilsDaObra('empreiteiro').filter(u=>u.email&&!segoEhCSO(u));return es.length?es.map(u=>`<tr><td><b>${esc(u.nome)}</b> <span class="pe-muted">(Empreiteiro)</span><br><span class="pe-muted">${esc(u.email)}</span></td></tr>`).join(''):'<tr><td class="pe-muted">— sem empreiteiro associado à obra (verifique o SID) —</td></tr>';})()}</tbody></table>
+      <table class="pe-seltab"><tbody>${(function(){const es=pbUtilsDaObra('empreiteiro').filter(u=>u.email&&!segoEhCSO(u));return es.length?es.map(u=>`<tr><td><b>${esc(u.nome)}</b> <span class="pe-muted">(Empreiteiro)</span><br><span class="pe-muted">${esc(u.email)}</span></td></tr>`).join(''):'<tr><td class="pe-muted">— sem empreiteiro associado à obra (verifique os intervenientes da obra) —</td></tr>';})()}</tbody></table>
       ${(function(){
         const emps=new Set(pbUtilsDaObra('empreiteiro').filter(u=>u.email&&!segoEhCSO(u)).map(u=>u.email));
         const eq=pbEquipaDaObra().filter(u=>!emps.has(u.email));
@@ -7081,7 +7081,7 @@ const SEGO_CC_DIRECAO=['tiago.faria@aceitar.pt','carlos.ferreira@aceitar.pt'];
 async function ptqNotificar(d,para,cc,mensagem,rotulo){
   para=[...new Set((para||[]).filter(Boolean))]; cc=[...new Set((cc||[]).filter(e=>e&&!para.includes(e)))];
   const et=`Notificação → ${rotulo}${para.length?' (Para: '+para.join(', ')+(cc.length?' · CC: '+cc.join(', '):'')+')':''}: ${mensagem}`;
-  if(!para.length){ ptqRegistar(d,et+' [sem Fiscal na obra — verifique a ficha no SID]'); return; }
+  if(!para.length){ ptqRegistar(d,et+' [sem Fiscal na obra — verifique a ficha da obra]'); return; }
   try{
     await emailjs.send(EJS.service, PE_EJS_TEMPLATE, {
       to_email:para.join(','),to_name:'',cc:cc.join(','),from_name:(currentUser&&currentUser.nome?currentUser.nome:'SEGO'),reply_to:(currentUser&&currentUser.email?currentUser.email:''),
@@ -7791,7 +7791,7 @@ async function qeNotificar(d,destinos,mensagem,rotulo){
   let cc=qeCcLista(lista);
   ({para:lista,cc}=segoNotifFinal('qe',d,qeObra(),lista,[]));   // regras da obra (Definições → Permissões)
   const et=`Notificação → ${rotulo}${lista.length?' ('+lista.join(', ')+')':''}${cc.length?' · Cc: '+cc.join(', '):''}: ${mensagem}`;
-  if(!lista.length){ qeRegistar(d,et+' [sem destinatário na obra — verifique a ficha no SID]'); return; }
+  if(!lista.length){ qeRegistar(d,et+' [sem destinatário na obra — verifique a ficha da obra]'); return; }
   let ok=false;
   try{
     await emailjs.send(EJS.service, PE_EJS_TEMPLATE, {
@@ -8656,7 +8656,7 @@ async function tcmNotificar(d,destinos,mensagem,rotulo){
   let lista=[...new Set((Array.isArray(destinos)?destinos:[destinos]).filter(Boolean))], ccLista=[];
   ({para:lista,cc:ccLista}=segoNotifFinal('tcm',d,tcmObra()||(DB.obras||[]).find(x=>String(x.id)===String(d.obra_id)),lista,[]));   // regras da obra
   const et=`Notificação → ${rotulo}${lista.length?' ('+lista.join(', ')+')':''}${ccLista.length?' · Cc: '+ccLista.join(', '):''}: ${mensagem}`;
-  if(!lista.length){ tcmRegistar(d,et+' [sem destinatário na obra — verifique a ficha no SID]'); return; }
+  if(!lista.length){ tcmRegistar(d,et+' [sem destinatário na obra — verifique a ficha da obra]'); return; }
   let ok=0;
   for(const to of [lista.join(',')]){   // um único email para todos (Para + CC)
     try{
@@ -10064,7 +10064,7 @@ async function amNotificar(d,destinos,mensagem,rotulo){
   let lista=(Array.isArray(destinos)?destinos:[destinos]).filter(Boolean), ccLista=[];
   ({para:lista,cc:ccLista}=segoNotifFinal('am',d,amObra()||(DB.obras||[]).find(x=>String(x.id)===String(d.obra_id)),lista,[]));   // regras da obra
   const et=`Notificação → ${rotulo}${lista.length?' ('+lista.join(', ')+')':''}${ccLista.length?' · Cc: '+ccLista.join(', '):''}: ${mensagem}`;
-  if(!lista.length){ amRegistar(d,et+' [sem destinatário na obra — verifique a ficha no SID]'); return; }
+  if(!lista.length){ amRegistar(d,et+' [sem destinatário na obra — verifique a ficha da obra]'); return; }
   let ok=0;
   for(const to of [lista.join(',')]){   // um único email para todos (Para + CC)
     try{
