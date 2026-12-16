@@ -315,7 +315,7 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button type="button" id="btn-carteira" title="Carteira de Obras — prazos, valores, Fiscal e CSO; previsões e timeline" aria-label="Carteira de Obras" onclick="defAbrir('Carteira')" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></button>
     <button type="button" id="btn-def" title="Definições" aria-label="Definições" onclick="defMenuAbrir(event)" style="display:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(232,168,48,.55);background:transparent;cursor:pointer;align-items:center;justify-content:center;padding:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.16.0004</span>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.16.0009</span>
     <div class="nav-avatar" id="nav-avatar" onclick="userMenuAbrir(event)" style="cursor:pointer" title="Utilizador">AD</div>
   </div>
 </nav>
@@ -13205,7 +13205,7 @@ window.segoSugGuardar=async function(id){ const a=(sugDados||[]).find(x=>x.id===
 /* ===================== Carteira de Obras (só Superadmin) =====================
    Lista: Id · Sigla · Obra · Data de Fim · Valor · Fiscal · CSO — obras do SEGO + Previsões (projetos que se espera vir a adjudicar).
    Timeline: duração de cada obra e ocupação de cada Fiscal / CSO, com o n.º de obras em simultâneo por mês (sobreposições). */
-let carLst='obras', carTlSub='obra', carPrev=null, carVista='lista', carPer='24', carConc=false, carFoco=null, carOrd={k:'fim',d:1};
+let carLst='obras', carTlSub='obra', carPrev=null, carVista='lista', carPer='24', carConc=false, carFoco=null, carOrd={k:'fim',d:1}, carCfSub='tab';
 window.carOrdenar=function(k){ carOrd=carOrd.k===k?{k,d:-carOrd.d}:{k,d:1}; render(); };
 const CAR_TESTE=o=>/^zz/i.test(String(o.sigla||''))||/obra de teste/i.test(String(o.nome||''));
 const carCurto=n=>{ const p=String(n||'').trim().split(/\s+/); return p.length>1?p[0]+' '+p[p.length-1]:(p[0]||''); };
@@ -13243,13 +13243,13 @@ document.addEventListener('click',()=>document.querySelectorAll('.car-dd.open').
 function carMenu(){ const b=(k,l)=>`<button class="${carVista===k?'on':''}" onclick="carVista='${k}';render()">${l}</button>`;
   const dd=(k,l,subs,cur,v)=>{ const on=carVista===k, sel=subs.find(x=>x[0]===cur)||subs[0];
     return `<div class="car-dd"><button class="${on?'on':''}" onclick="carDdAbrir(event,this)">${l}${on?' · '+sel[1]:''}${CAR_CHV}</button><div class="car-ddm">${subs.map(([sk,sl])=>`<a class="${on&&cur===sk?'on':''}" onclick="carVista='${k}';${v}='${sk}';render()">${sl}</a>`).join('')}</div></div>`; };
-  return `<div class="car-menu">${dd('lista','Lista',[['obras','Obras'],['prev','Previstas']],carLst,'carLst')}${dd('tl','Timeline',[['obra','Por Obra'],['fiscal','Por Fiscal']],carTlSub,'carTlSub')}${b('fim','Datas de Fim')}
+  return `<div class="car-menu">${dd('lista','Lista',[['obras','Obras'],['prev','Previstas']],carLst,'carLst')}${dd('tl','Timeline',[['obra','Por Obra'],['fiscal','Por Fiscal']],carTlSub,'carTlSub')}${b('fim','Datas de Fim')}${dd('cash','Cash Flow',[['tab','Tabela'],['graf','Gráfico']],carCfSub,'carCfSub')}
     ${carVista!=='lista'?`<select class="cg-i car-per" title="Período" onchange="carPer=this.value;render()">${[['12','12 Meses'],['24','24 Meses'],['36','36 Meses'],['tudo','Tudo']].map(([k,l])=>`<option value="${k}" ${carPer===k?'selected':''}>${l}</option>`).join('')}</select>`:''}
     <label class="car-ck"><input type="checkbox" ${carConc?'checked':''} onchange="carConc=this.checked;render()">Incluir Concluídas</label></div>`; }
 async function renderCarteira(app){
   if(carPrev===null){ app.innerHTML='<div class="cg-bloco">A carregar…</div>'; try{ carPrev=await sb.get('sego_carteira_prev','order=inicio.asc'); }catch(e){ carPrev=[]; } if(defPg==='Carteira') render(); return; }
   const nav=dfNav('Carteira de Obras',["carEditar(null)",'Nova Previsão']);
-  app.innerHTML=`<button class="back-btn" onclick="defPg=null;render()">← Voltar</button>${nav}${carMenu()}${carVista==='lista'?carLista():carTimeline(carVista)}`;
+  app.innerHTML=`<button class="back-btn" onclick="defPg=null;render()">← Voltar</button>${nav}${carMenu()}${carVista==='lista'?carLista():carVista==='cash'?(carCfSub==='graf'?carCashGraf():carCashTab()):carTimeline(carVista)}`;
   permTopo(); }
 function carLista(){ const L=carItens().filter(x=>carLst==='prev'?x.tipo==='prev':x.tipo==='obra'), hj=carHoje(); let html='';
   const pct=v=>v!=null&&v!==''&&!isNaN(Number(v))?String(Math.round(Number(v)*10)/10).replace('.',',')+'%':'—';
@@ -13321,6 +13321,52 @@ function carTimeline(modo){ const soFim=modo==='fim', hj=carHoje(), Lall=carIten
   return `<div class="car-tl${soFim?' car-fim':''}"><div class="car-row car-hdr"><div class="car-lab"></div><div class="car-trk">${eixo}</div></div><div class="car-body">${grelha}
     ${soFim||carTlSub!=='fiscal'?sec('Obras',obras):''}${soFim||carTlSub==='fiscal'?sec('Ocupação dos Fiscais',pessoas('fisc'))+sec('Ocupação da CSO',pessoas('cso')):''}</div>${leg}
     ${sem.length?`<div class="car-mut" style="margin-top:6px">Sem datas (fora da timeline): ${esc(sem.map(x=>x.sig||x.nome).join(', '))}</div>`:''}</div>`; }
+/* ---------- Cash Flow: por mês, A Mais (Avença) e A Menos (Custo) de cada obra, entre a Data de Início e a Data de Fim ---------- */
+function carCashDados(){ const hj=carHoje(), hd=new Date(hj+'T00:00:00Z'), D=s=>new Date(s+'T00:00:00Z').getTime(), DIA=86400000;
+  const Lall=carItens(), num=v=>v!=null&&v!==''&&!isNaN(Number(v))?Number(v):0, tem=x=>num(x.avc)!==0||num(x.cst)!==0, ok=x=>x.ini&&x.fim&&x.fim>=x.ini;
+  const fimEf=x=>carAtraso(x)?hj:x.fim, L=Lall.filter(x=>tem(x)&&ok(x));
+  let a, b; if(carPer==='tudo'&&L.length){ const mn=[...L.map(x=>x.ini),hj].sort()[0], mx=[...L.map(fimEf),hj].sort().pop(); a=new Date(mn.slice(0,7)+'-01T00:00:00Z'); const e=new Date(mx+'T00:00:00Z'); b=new Date(Date.UTC(e.getUTCFullYear(),e.getUTCMonth()+1,1)); }
+  else { const n=Number(carPer)||24; a=new Date(Date.UTC(hd.getUTCFullYear(),hd.getUTCMonth(),1)); b=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+n,1)); }
+  const meses=[]; for(let d=new Date(a); d<b; d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))){ const f=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)); meses.push({y:d.getUTCFullYear(),m:d.getUTCMonth(),i:d.getTime(),f:f.getTime(),hoje:D(hj)>=d.getTime()&&D(hj)<f.getTime()}); }
+  const ativo=(x,m)=>D(x.ini)<m.f&&D(fimEf(x))+DIA>m.i;
+  const linhas=L.map(x=>({x,mais:meses.map(m=>ativo(x,m)?num(x.avc):0),menos:meses.map(m=>ativo(x,m)?num(x.cst):0)})).filter(l=>l.mais.some(Boolean)||l.menos.some(Boolean))
+    .sort((p,q)=>(CAR_GRP.indexOf(p.x.est)-CAR_GRP.indexOf(q.x.est))||String(p.x.sig).localeCompare(String(q.x.sig),'pt',{numeric:true}));
+  const tMais=meses.map((_,j)=>linhas.reduce((s,l)=>s+l.mais[j],0)), tMenos=meses.map((_,j)=>linhas.reduce((s,l)=>s+l.menos[j],0));
+  return {meses,linhas,tMais,tMenos,semV:Lall.filter(x=>!tem(x)),semD:Lall.filter(x=>tem(x)&&!ok(x))}; }
+const carCashNotas=d=>`${d.semD.length?`<div class="car-mut" style="margin-top:6px">Sem datas (fora do Cash Flow): ${esc(d.semD.map(x=>x.sig||x.nome).join(', '))}</div>`:''}${d.semV.length?`<div class="car-mut" style="margin-top:6px">Sem Avença nem Custo: ${esc(d.semV.map(x=>x.sig||x.nome).join(', '))}</div>`:''}`;
+const carCashVazio='<div class="car-tl"><div class="car-mut">Sem valores de Avença ou Custo no período. Preencha-os na Lista (duplo clique na obra).</div></div>';
+function carCashTab(){ const d=carCashDados(), M=d.meses, n0=v=>v?cgNum(v,0):'', som=a=>a.reduce((s,v)=>s+v,0); if(!d.linhas.length) return carCashVazio+carCashNotas(d);
+  const anos=[]; M.forEach(m=>{ const u=anos[anos.length-1]; if(u&&u.y===m.y) u.n++; else anos.push({y:m.y,n:1}); });
+  const cm=(m,c)=>`${c||''}${m.hoje?' cf-hj':''}${m.m===0?' cf-y':''}`;
+  const corpo=d.linhas.map(l=>{ const x=l.x, dbl=x.tipo==='prev'?`carEditar('${esc(x.id)}')`:`carEditarObra('${esc(x.id)}')`, pv=x.tipo==='prev'?' car-prev':'';
+    return `<tr class="ut-r cf-a${pv}" ondblclick="${dbl}" title="${esc(x.nome)} · duplo clique para alterar"><td class="cf-o" rowspan="2"><b>${esc(x.sig)}</b></td><td class="cf-s">A Mais</td>${l.mais.map((v,j)=>`<td class="${cm(M[j],'car-n')}">${n0(v)}</td>`).join('')}<td class="car-n cf-t">${n0(som(l.mais))}</td></tr>
+      <tr class="ut-r cf-b${pv}" ondblclick="${dbl}" title="${esc(x.nome)} · duplo clique para alterar"><td class="cf-s">A Menos</td>${l.menos.map((v,j)=>`<td class="${cm(M[j],'car-n')}">${n0(v)}</td>`).join('')}<td class="car-n cf-t">${n0(som(l.menos))}</td></tr>`; }).join('');
+  const sal=d.tMais.map((v,j)=>v-d.tMenos[j]), sg=v=>v<0?'− '+cgNum(-v,0):cgNum(v,0);
+  const pe=(rot,arr,cls,fmt)=>`<tr class="cf-tot ${cls||''}"><td colspan="2">${rot}</td>${arr.map((v,j)=>`<td class="${cm(M[j],'car-n')}${fmt&&v<0?' car-atr':''}">${fmt?(v?sg(v):''):n0(v)}</td>`).join('')}<td class="car-n cf-t${fmt&&som(arr)<0?' car-atr':''}">${fmt?sg(som(arr)):n0(som(arr))}</td></tr>`;
+  const larga=M.length>24;
+  return `<div class="pm-wrap${larga?' cf-x':''}"><table class="data-table pm-tbl ut-tbl car-tbl car-cf"${larga?` style="min-width:${210+M.length*52}px"`:''}><colgroup><col style="width:64px"><col style="width:68px">${M.map(()=>'<col>').join('')}<col style="width:78px"></colgroup>
+    <thead><tr><th rowspan="2">Obra</th><th rowspan="2"></th>${anos.map(y=>`<th colspan="${y.n}" class="cf-y">${y.y}</th>`).join('')}<th rowspan="2" title="Total no período (€)">Total</th></tr>
+    <tr>${M.map(m=>`<th class="${cm(m)}" title="${CAR_MESN[m.m]} ${m.y}">${CAR_MESN[m.m]}</th>`).join('')}</tr></thead>
+    <tbody>${corpo}${pe('A Mais',d.tMais,'cf-t1')}${pe('A Menos',d.tMenos)}${pe('Saldo',sal,'cf-sal',true)}</tbody></table></div>
+    <div class="car-mut" style="margin-top:6px">Valores em euros, por mês: Avença (A Mais) e Custo (A Menos) de cada obra, entre a Data de Início e a Data de Fim.</div>${carCashNotas(d)}`; }
+function carCashGraf(){ const d=carCashDados(), M=d.meses, n=M.length; if(!d.linhas.length) return carCashVazio+carCashNotas(d);
+  const sal=d.tMais.map((v,j)=>v-d.tMenos[j]), som=a=>a.reduce((s,v)=>s+v,0), eur=v=>(v<0?'− ':'')+cgNum(Math.abs(v),0)+' €';
+  const W=Math.max(720,((document.getElementById('app')||document.body).clientWidth||1200)-46), H=380, mL=64, mR=14, mT=18, mB=44, pw=W-mL-mR, ph=H-mT-mB;
+  const mx=Math.max(1,...d.tMais,...sal), mn=Math.min(0,...d.tMenos.map(v=>-v),...sal);
+  const bruto=(mx-mn)/6, pot=Math.pow(10,Math.floor(Math.log10(bruto))), passo=[1,2,2.5,5,10].map(k=>k*pot).find(s=>s>=bruto)||10*pot;
+  const y1=Math.ceil(mx/passo)*passo, y0=Math.floor(mn/passo)*passo, Y=v=>mT+ph*(y1-v)/(y1-y0), bw=pw/n, X=j=>mL+bw*(j+.5), lb=Math.max(3,Math.min(26,bw*.62));
+  let g=''; for(let v=y0; v<=y1+1e-6; v+=passo) g+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="${Math.abs(v)<1e-6?'cf-ax0':'cf-gr'}"/><text x="${mL-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="cf-tx">${v<0?'− ':''}${cgNum(Math.abs(v),0)}</text>`;
+  const anos=M.map((m,j)=>m.m===0&&j>0?`<line x1="${(mL+bw*j).toFixed(1)}" x2="${(mL+bw*j).toFixed(1)}" y1="${mT}" y2="${H-mB+30}" class="cf-gy"/>`:'').join('');
+  const hojeJ=M.findIndex(m=>m.hoje), hoje=hojeJ>=0?`<rect x="${(mL+bw*hojeJ).toFixed(1)}" y="${mT}" width="${bw.toFixed(1)}" height="${ph}" class="cf-hjb"/>`:'';
+  const barras=M.map((m,j)=>`${d.tMais[j]?`<rect x="${(X(j)-lb/2).toFixed(1)}" y="${Y(d.tMais[j]).toFixed(1)}" width="${lb.toFixed(1)}" height="${(Y(0)-Y(d.tMais[j])).toFixed(1)}" rx="2" class="cf-bm"/>`:''}${d.tMenos[j]?`<rect x="${(X(j)-lb/2).toFixed(1)}" y="${Y(0).toFixed(1)}" width="${lb.toFixed(1)}" height="${(Y(-d.tMenos[j])-Y(0)).toFixed(1)}" rx="2" class="cf-bn"/>`:''}`).join('');
+  const linha=`<polyline points="${sal.map((v,j)=>X(j).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" class="cf-ln"/>${sal.map((v,j)=>`<circle cx="${X(j).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${n>30?2.2:3.2}" class="cf-pt${v<0?' neg':''}"/>`).join('')}`;
+  const cada=Math.ceil(n/36), eixo=M.map((m,j)=>`${j%cada===0?`<text x="${X(j).toFixed(1)}" y="${H-mB+15}" text-anchor="middle" class="cf-tx${m.hoje?' b':''}">${n>18?CAR_MES[m.m]:CAR_MESN[m.m]}</text>`:''}${j===0||m.m===0?`<text x="${(mL+bw*j+4).toFixed(1)}" y="${H-mB+31}" class="cf-tx b">${m.y}</text>`:''}`).join('');
+  const dica=j=>{ const m=M[j], ls=d.linhas.filter(l=>l.mais[j]||l.menos[j]).map(l=>`${l.x.sig}: ${l.mais[j]?'+ '+cgNum(l.mais[j],0):''}${l.mais[j]&&l.menos[j]?'  ':''}${l.menos[j]?'− '+cgNum(l.menos[j],0):''}`);
+    return esc(`${CAR_MESN[m.m]} ${m.y}\nA Mais: ${eur(d.tMais[j])}\nA Menos: ${eur(d.tMenos[j])}\nSaldo: ${eur(sal[j])}${ls.length?'\n\n'+ls.join('\n'):''}`); };
+  const zonas=M.map((m,j)=>`<rect x="${(mL+bw*j).toFixed(1)}" y="${mT}" width="${bw.toFixed(1)}" height="${ph}" class="cf-z"><title>${dica(j)}</title></rect>`).join('');
+  const tS=som(sal);
+  return `<div class="car-tl car-cfg"><div class="cf-leg"><span><i class="cf-bm"></i>A Mais (Avença) · <b>${eur(som(d.tMais))}</b></span><span><i class="cf-bn"></i>A Menos (Custo) · <b>${eur(som(d.tMenos))}</b></span><span><i class="cf-ln"></i>Saldo · <b${tS<0?' class="car-atr"':''}>${eur(tS)}</b></span><span class="car-mut">Totais do período · passe o rato num mês para ver o detalhe por obra</span></div>
+    <svg class="cf-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cash Flow por mês">${hoje}${g}${anos}${barras}${linha}${eixo}${zonas}</svg></div>${carCashNotas(d)}`; }
 /* ---------- Previsões: criar / editar / eliminar ---------- */
 const carNumLer=v=>{ let s=String(v||'').replace(/[\s €]/g,''); if(!s) return null; if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); const n=Number(s); return isNaN(n)?NaN:n; };
 const carFis=()=>(DB.utilizadores||[]).filter(u=>u.ativo!==false&&u.role==='fiscalizacao').sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
@@ -13396,6 +13442,15 @@ window.carEliminar=async function(id){ const p=(carPrev||[]).find(x=>x.id===id);
   .car-ck{display:inline-flex;align-items:center;gap:5px;margin-left:auto;color:var(--text-muted);font-weight:700;cursor:pointer}
   table.car-tbl{table-layout:fixed;min-width:1100px} @media(max-width:1160px){ .pm-wrap:has(>table.car-tbl){overflow-x:auto} } .car-tbl td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .car-tbl th{white-space:normal;line-height:1.2}
   .car-tbl .car-el{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom} .car-tbl td.car-eli .car-el{max-width:calc(100% - 18px)}
+  table.car-cf{min-width:0} .car-cf td,.car-cf th{padding-left:4px;padding-right:5px} .car-cf td.cf-o{text-align:left;padding-left:10px;vertical-align:middle} .car-cf td.cf-s{text-align:left;color:var(--text-muted)}
+  .car-cf tr.cf-b td{border-bottom:1px solid var(--border-light)} .car-cf tr.cf-a td:not(.cf-o){border-bottom:0} .car-cf .cf-y{border-left:1px solid var(--border-light)} .car-cf td.cf-hj{background:color-mix(in srgb,var(--cab) 9%,transparent)}
+  .car-cf .cf-t{font-weight:700 !important;border-left:1px solid var(--border-light)} .car-cf tr.cf-tot td{font-weight:700 !important;text-align:right} .car-cf tr.cf-tot td:first-child{text-align:left;padding-left:10px} .car-cf tr.cf-t1 td{border-top:2px solid var(--border-light)}
+  .car-cf tr.cf-sal td{background:rgba(127,140,160,.10)} .car-cf tr.cf-b.car-prev td:first-child{box-shadow:none} .pm-wrap.cf-x{overflow-x:auto}
+  .car-cfg{overflow-x:auto} .cf-svg{display:block} .cf-svg .cf-tx{font-size:11px;fill:var(--text-muted);font-family:Calibri,Carlito,sans-serif} .cf-svg .cf-tx.b{font-weight:700;fill:var(--text)}
+  .cf-svg .cf-gr{stroke:var(--border-light);stroke-width:1} .cf-svg .cf-gy{stroke:var(--border-light);stroke-width:1;stroke-dasharray:3 3} .cf-svg .cf-ax0{stroke:var(--text-muted);stroke-width:1.2}
+  .cf-bm{fill:var(--cab);background:var(--cab)} .cf-bn{fill:var(--cg-faixa);background:var(--cg-faixa)} .cf-svg .cf-ln{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round} .cf-svg .cf-pt{fill:var(--bg-card);stroke:var(--text);stroke-width:2} .cf-svg .cf-pt.neg{stroke:var(--danger);fill:var(--danger)}
+  .cf-svg .cf-hjb{fill:color-mix(in srgb,var(--cab) 9%,transparent)} .cf-svg .cf-z{fill:transparent;cursor:default} .cf-svg .cf-z:hover{fill:rgba(127,140,160,.16)}
+  .cf-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:2px 2px 8px} .cf-leg span{display:inline-flex;align-items:center;gap:6px} .cf-leg i{display:inline-block;width:14px;height:10px;border-radius:2px} .cf-leg i.cf-ln{height:0;border-top:2px solid var(--text);border-radius:0}
   .car-tbl th.car-ord{cursor:pointer;user-select:none} .car-tbl th.car-ord:hover{text-decoration:underline} .car-tbl .car-oi{margin-left:4px}
   .car-tbl .car-n{text-align:right;white-space:nowrap} .car-tbl th{text-align:center !important} .car-tbl td.car-c{text-align:center} .car-tbl tr.car-prev td{font-style:italic} .car-tbl tr.car-prev td:first-child{box-shadow:inset 3px 0 0 var(--cg-faixa)}
   .car-tbl .car-atr{color:var(--danger);font-weight:700}
