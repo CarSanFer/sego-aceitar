@@ -310,7 +310,7 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);border-radius:4px;padding:3px 8px;font-size:11px;font-family:Calibri,sans-serif;display:none;align-items:center;gap:4px" id="btn-vercomo" title="Ver o SEGO como outro utilizador (só leitura), sem sair da sessão" onclick="segoVerComo()">👁 Ver Como</button>
     <button style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);border-radius:4px;padding:3px 8px;font-size:11px;font-family:Calibri,sans-serif;display:none;align-items:center;gap:4px" id="btn-backup" title="Backup completo das bases de dados (JSON)" onclick="segoBackup()">💾 Backup</button>
     <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler do SID as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.28.1330</span>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.28.1500</span>
     <button type="button" id="btn-tema" title="Tema escuro / claro" aria-label="Tema" onclick="segoTema()"><svg class="ic-lua" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="ic-sol" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <div class="nav-avatar" id="nav-avatar" onclick="doLogout()" style="cursor:pointer" title="Sair">AD</div>
   </div>
@@ -6134,14 +6134,16 @@ function renderFichaRDO(app){
 /* ---- PDF (A4 vertical, motor comum) ---- */
 window.rdoPDF=function(id){
   const d=rdoPorId(id||rdoFichaId); if(!d) return; const o=rdoObra()||{};
-  gpeGerarPdf({titulo:'REGISTO DIÁRIO DE OBRA — RDO '+d.id,obra:o,obraNome:d.obra_nome,estado:d.estado,estadoRot:rdoEST(d.estado).rot,
+  gpeGerarPdf({titulo:'REGISTO DIÁRIO DE OBRA — RDO '+d.id,obra:o,obraNome:d.obra_nome,estado:d.estado,estadoRot:rdoEST(d.estado).rot,semEstado:true,
     datas:[['Data',d.data_criacao],['Publicado',d.data_envio]],
     lig:(d.prev_id?['Revisão do registo '+d.prev_id]:[]).concat(d.next_id&&d.estado==='revisto'?['Substituído pela revisão '+d.next_id]:[]).concat(rdoAutEst(d)==='autorizada'?['Registo fora do dia autorizado por '+(d.autorizacao.decidido_por||'')+' em '+(d.autorizacao.decidido_em||'')]:[]),
     historico:d.historico,ficheiro:'RDO_'+d.id+'_'+(o.sigla||''),
     seccoes:async K=>{
+      /* mesmo padrão dos campos do SEGO: rótulo pequeno em maiúsculas (fundo branco) + valor em caixa cinzenta */
       const tab=(cab,larg,linhas)=>({table:{widths:larg,headerRows:1,dontBreakRows:true,
-        body:[cab.map((c,i)=>({text:c,bold:true,fontSize:8,alignment:(i===0||c==='Número')?'center':'left'})),...linhas]},
-        layout:{fillColor:r=>r===0?'#EEF2F7':null,hLineWidth:()=>0.4,vLineWidth:()=>0,hLineColor:()=>K.LINHA,paddingTop:()=>3,paddingBottom:()=>3},margin:[0,0,0,8]});
+        body:[cab.map(c=>Object.assign(K.lbl(c),{alignment:(c==='#'||c==='Número')?'center':'left',margin:[0,0,0,2]})),...linhas]},
+        layout:{fillColor:r=>r===0?null:'#F5F6F8',hLineWidth:(i,n)=>(i===0||i===n.table.body.length)?0:3,vLineWidth:(i,n)=>(i===0||i===n.table.widths.length)?0:6,
+          hLineColor:()=>'#ffffff',vLineColor:()=>'#ffffff',paddingLeft:()=>4,paddingRight:()=>4,paddingTop:()=>3,paddingBottom:()=>3},margin:[0,0,0,8]});
       const A=(d.atividades||[]), S=(d.subempreiteiros||[]), tot=rdoTrab(d);
       const linA=A.length?A.map((a,i)=>[{text:String(i+1),alignment:'center',fontSize:9},{text:a.descricao||'—',fontSize:9},{text:a.local||'—',fontSize:9}]):[[{text:'—',colSpan:3,fontSize:9},{},{}]];
       const linS=S.length?S.map((s,i)=>[{text:String(i+1),alignment:'center',fontSize:9},{text:s.nome||'—',fontSize:9},{text:s.numero||'—',alignment:'center',fontSize:9}]):[[{text:'—',colSpan:3,fontSize:9},{},{}]];
@@ -6842,7 +6844,7 @@ async function gpeGerarPdf(cfg){
         {stack:[
           {text:cfg.titulo,bold:true,fontSize:12,color:K.NAVY},
           {text:(o.codigo?o.codigo+' · ':'')+(o.sigla||'')+' — '+(o.nome||cfg.obraNome||''),bold:true,fontSize:9,margin:[0,2,0,0]},
-          {text:['Estado: ',{text:' '+cfg.estadoRot+' ',bold:true,color:'#ffffff',background:GPE_COR_EST[cfg.estado]||'#6B7280'}],fontSize:9,margin:[0,3,0,0]}
+          cfg.semEstado?{text:''}:{text:['Estado: ',{text:' '+cfg.estadoRot+' ',bold:true,color:'#ffffff',background:GPE_COR_EST[cfg.estado]||'#6B7280'}],fontSize:9,margin:[0,3,0,0]}
         ],margin:[10,2,0,0]},
         {width:'auto',alignment:'right',fontSize:8,lineHeight:1.25,text:datas}
       ]},
