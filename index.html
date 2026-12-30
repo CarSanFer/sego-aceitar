@@ -310,7 +310,7 @@ tr.tr-click:hover td{background:#F5F7FA}
     <button style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);border-radius:4px;padding:3px 8px;font-size:11px;font-family:Calibri,sans-serif;display:none;align-items:center;gap:4px" id="btn-vercomo" title="Ver o SEGO como outro utilizador (só leitura), sem sair da sessão" onclick="segoVerComo()">👁 Ver Como</button>
     <button style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);border-radius:4px;padding:3px 8px;font-size:11px;font-family:Calibri,sans-serif;display:none;align-items:center;gap:4px" id="btn-backup" title="Backup completo das bases de dados (JSON)" onclick="segoBackup()">💾 Backup</button>
     <button type="button" id="btn-sync" title="Sincronizar agora — volta a ler do SID as obras, utilizadores e restantes dados" aria-label="Sincronizar" onclick="segoSync()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg></button>
-    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.30.1020</span>
+    <span id="verBadge" style="font-size:10px;font-weight:400;color:#fff;background:transparent;border:1px solid rgba(232,168,48,.55);height:26px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">v26.12.30.1025</span>
     <button type="button" id="btn-tema" title="Tema escuro / claro" aria-label="Tema" onclick="segoTema()"><svg class="ic-lua" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="ic-sol" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-light)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <div class="nav-avatar" id="nav-avatar" onclick="doLogout()" style="cursor:pointer" title="Sair">AD</div>
   </div>
@@ -4451,18 +4451,21 @@ window.paEnviarFisc=async function(){
   await paNotificar(d,paEmailsFiscSemCSO(),'Enviamos o PA '+d.id+' da Obra '+(paObra()?paObra().nome:d.obraNome)+' para o qual solicitamos a v/melhor atenção.','Fiscalização');
   await paPersistir(d); paAbrirFicha(d.id);
 };
-async function paConfirmarEnvioProj(projId,coment,cc){
+async function paConfirmarEnvioProj(projIds,coment,cc){
   const d=paFichaAtualDoc(); if(!d) return;
-  const p=paProjetistas().find(x=>String(x.id)===String(projId));
-  if(!p){ alert('Projetista inválido.'); return; }
-  if(!p.email){ alert('O projetista escolhido não tem email no SID.'); return; }
+  const ids=Array.isArray(projIds)?projIds:[projIds];
+  const ps=ids.map(id=>paProjetistas().find(x=>String(x.id)===String(id))).filter(Boolean);
+  if(!ps.length){ alert('Projetista inválido.'); return; }
+  const semMail=ps.filter(p=>!p.email); if(semMail.length){ alert('Sem email no SID: '+semMail.map(p=>p.nome).join(', ')+'.'); return; }
   paFecharModal();
+  const emails=ps.map(p=>p.email), nomes=ps.map(p=>p.nome);
   d.autorFiscEnvio=paAutor(d.autorFiscEnvio); d.estado='pendente'; d.dataEnvioProj=peHoje();
   d.comentFiscEnvio=coment||'';
-  d.projDestId=p.id; d.projDestNome=p.nome; d.projDestEmail=p.email;
-  const ccFinal=[...new Set((cc||[]).filter(e=>e&&e!==p.email))];
-  paRegistar(d,'Enviado ao Projetista '+p.nome+' — passa a Pendente.'+(coment?' Comentário: '+coment:'')+(ccFinal.length?' Cc: '+ccFinal.join(', ')+'.':''));
-  await paNotificar(d,p.email,'Reencaminhamos o PA '+d.id+' da Obra '+(paObra()?paObra().nome:d.obraNome)+' para o qual solicitamos a v/análise.'+(coment?'<br><br><strong style="font-weight:700">Comentário da Fiscalização:</strong> '+esc(coment):''),'Projetista',ccFinal);
+  d.projDestId=ps.map(p=>p.id).join(','); d.projDestNome=nomes.join(', '); d.projDestEmail=emails.join(', ');
+  const ccFinal=[...new Set((cc||[]).filter(e=>e&&!emails.includes(e)))];
+  paRegistar(d,'Enviado ao'+(ps.length>1?'s Projetistas ':' Projetista ')+nomes.join(', ')+' — passa a Pendente.'+(coment?' Comentário: '+coment:'')+(ccFinal.length?' Cc: '+ccFinal.join(', ')+'.':''));
+  /* um único email para todos os projetistas escolhidos (todos em "Para"), com o Cc uma só vez */
+  await paNotificar(d,emails.join(', '),'Reencaminhamos o PA '+d.id+' da Obra '+(paObra()?paObra().nome:d.obraNome)+' para o qual solicitamos a v/análise.'+(coment?'<br><br><strong style="font-weight:700">Comentário da Fiscalização:</strong> '+esc(coment):''),'Projetista',ccFinal);
   await paPersistir(d); paAbrirFicha(d.id);
 }
 async function paConfirmarParecerProj(parecer,obs){
@@ -5135,14 +5138,15 @@ window.paModalProjetista=function(){
   const linhas=ord.map((p,i)=>{
     const tags=(p.especialidades||[]).map(c=>`<span class="pe-esptag">${esc(peNomeEsp(c))}</span>`).join('')||'<span class="pe-muted">—</span>';
     const marca=sug.includes(p)?' <b style="color:var(--purple)">◄ especialidade do pedido</b>':'';
-    return `<tr onclick="document.getElementById('pa-rp-${i}').checked=true">
-      <td style="width:28px"><input type="radio" name="pa-rp" id="pa-rp-${i}" value="${esc(p.id)}" ${i===0?'checked':''}></td>
+    const pre=sug.length?sug.includes(p):ord.length===1;
+    return `<tr onclick="var c=document.getElementById('pa-rp-${i}');c.checked=!c.checked">
+      <td style="width:28px"><input type="checkbox" class="pa-rpx" id="pa-rp-${i}" value="${esc(p.id)}" ${pre?'checked':''} onclick="event.stopPropagation()"></td>
       <td><b>${esc(p.nome)}</b>${marca}<br><span class="pe-muted">${esc(p.email||'sem email')}</span></td>
       <td>${tags}</td></tr>`;
   }).join('');
   const veu=document.createElement('div'); veu.className='pe-veu'; veu.id='pe-veu';
   veu.innerHTML=`<div class="pe-modal"><h3>Enviar ao Projetista</h3>
-    <div class="pe-mb"><div class="pe-msub"><b style="color:var(--text)">A notificação segue obrigatoriamente para o Projetista selecionado abaixo.</b></div>
+    <div class="pe-mb"><div class="pe-msub"><b style="color:var(--text)">A notificação segue obrigatoriamente para os Projetistas selecionados abaixo (pode escolher mais do que um).</b></div>
       <div class="pe-msub">${esp?('Especialidade do pedido: <b>'+esc(peNomeEsp(esp))+'</b>. '):''}As especialidades mostradas são as que cada projetista cobre nesta obra.</div>
       <table class="pe-seltab"><tbody>${linhas}</tbody></table>
       <div class="pe-fld pe-mt"><label>Comentário ao Projetista (opcional)</label><textarea id="pa-coment-envio" placeholder="Comentário a incluir na notificação"></textarea></div>
@@ -5159,11 +5163,11 @@ window.paModalProjetista=function(){
   document.body.appendChild(veu);
 };
 window.paSubmeterEscolhaProj=function(){
-  const s=document.querySelector('input[name="pa-rp"]:checked');
-  if(!s){ alert('Selecione um projetista.'); return; }
+  const ids=Array.from(document.querySelectorAll('.pa-rpx:checked')).map(x=>x.value);
+  if(!ids.length){ alert('Selecione pelo menos um projetista.'); return; }
   const c=document.getElementById('pa-coment-envio');
   const cc=Array.from(document.querySelectorAll('.pa-ccx:checked')).map(x=>x.value);
-  paConfirmarEnvioProj(s.value,(c&&c.value?c.value.trim():''),cc);
+  paConfirmarEnvioProj(ids,(c&&c.value?c.value.trim():''),cc);
 };
 let paModalAnexos=[];
 function paModalAnexosHtml(){
